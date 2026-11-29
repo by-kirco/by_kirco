@@ -53,7 +53,11 @@
         <p>Alguien va a abrir esta carta con ganas. Por eso las palabras que pueden herir se quedan fuera. <a href="/navidad/legal.html" style="color:var(--k-naranja-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px">Cómo cuidamos tus datos</a></p>
       </div>
 
-      <p id="p-corta" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span>Escribe un poquito más: hacen falta al menos 80 caracteres y llevas <span id="p-cuenta">0</span>.</p>
+      <p id="p-falta-identidad" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span><span>Falta tu nombre o el saludo. <a href="/navidad/presentate.html">Vuelve al paso 1</a> para completarlo; tu carta no se pierde.</span></p>
+
+      <p id="p-contador" style="margin:0;font-size:14px;color:#fff;text-align:right"><span id="p-cuenta">0</span> caracteres</p>
+      <p id="p-corta" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span>Escribe un poquito más: hacen falta al menos 80 caracteres y llevas <span id="p-cuenta-corta">0</span>.</p>
+      <p id="p-larga" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span><span id="p-larga-texto"></span></p>
 
       <button type="button" id="b-cerrar" class="btn btn-carta" style="width:100%">Cerrar el sobre</button>
       <a class="ir" href="/navidad/enviar.html" tabindex="-1" aria-hidden="true" style="display:none">Enviar</a>
@@ -85,6 +89,17 @@
   var firma = ''; try { firma = (sessionStorage.getItem('kirco-seudonimo') || '').trim(); } catch (e) {}
   document.getElementById('p-firma').textContent = firma || 'Lunes de lluvia';
 
+  function identidadOk() {
+    var seud = '', sal = '';
+    try {
+      seud = (sessionStorage.getItem('kirco-seudonimo') || '').trim();
+      sal = (sessionStorage.getItem('kirco-saludo') || '').trim();
+    } catch (e) {}
+    if (sal === 'neutro') sal = 'otro';
+    return !!(seud && (sal === 'querido' || sal === 'querida' || sal === 'otro'));
+  }
+  document.getElementById('p-falta-identidad').style.display = identidadOk() ? 'none' : 'flex';
+
   var ta = document.getElementById('texto');
   var ofensiva = false, intento = false;
 
@@ -95,7 +110,10 @@
     var texto = ta.value || '';
     var cuenta = texto.length;
     document.getElementById('p-cuenta').textContent = cuenta;
+    document.getElementById('p-cuenta-corta').textContent = cuenta;
     document.getElementById('p-corta').style.display = (intento && cuenta < 80) ? 'flex' : 'none';
+    document.getElementById('p-larga-texto').textContent = 'Tu carta es demasiado larga: máximo 3000 caracteres (llevas ' + cuenta + ').';
+    document.getElementById('p-larga').style.display = cuenta > 3000 ? 'flex' : 'none';
 
     var r = KFiltro.revisa(texto);
     ofensiva = !r.ok;
@@ -124,7 +142,7 @@
   document.getElementById('b-cerrar').addEventListener('click', function () {
     if (ofensiva || cayendo) return;
     var cuenta = (ta.value || '').length;
-    if (cuenta < 80) { intento = true; pintar(); return; }
+    if (cuenta < 80 || cuenta > 3000) { intento = true; pintar(); return; }
     cayendo = true;
     cae(function () { var a = document.querySelector('a.ir'); if (a) a.click(); });
   });

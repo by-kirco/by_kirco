@@ -35,7 +35,8 @@
 
         <div style="display:flex;flex-direction:column;gap:8px">
           <label for="seudonimo">Tu nombre o seudónimo</label>
-          <input id="seudonimo" class="campo" type="text" maxlength="40" autocomplete="nickname" placeholder="Firmarás y te saludarán con él">
+          <input id="seudonimo" class="campo" type="text" maxlength="40" autocomplete="nickname" placeholder="Firmarás y te saludarán con él" aria-describedby="seudonimo-error">
+          <p id="seudonimo-error" role="alert" class="aviso-error" style="display:none;margin:0"><span aria-hidden="true" class="icono-error">!</span>Escribe tu nombre o seudónimo.</p>
         </div>
 
         <fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:12px">
@@ -43,8 +44,9 @@
           <div id="g-saludo" style="display:flex;flex-wrap:wrap;gap:8px" role="group">
             <button type="button" class="op" data-v="querido" aria-pressed="false">Querido</button>
             <button type="button" class="op" data-v="querida" aria-pressed="false">Querida</button>
-            <button type="button" class="op" data-v="neutro" aria-pressed="false">Hola,</button>
+            <button type="button" class="op" data-v="otro" aria-pressed="false">Otro</button>
           </div>
+          <p id="saludo-error" role="alert" class="aviso-error" style="display:none;margin:0"><span aria-hidden="true" class="icono-error">!</span>Elige cómo quieres que te saluden.</p>
           <p id="p-saludo-vista" style="margin:0;font-size:16px;color:var(--k-verde-deep);display:none">La carta que te llegue empezará: «Hola, <span id="p-saludo-nombre">tu seudónimo</span>:»</p>
         </fieldset>
 
@@ -92,11 +94,22 @@
   var bolsa = [];
 
   function nombre() { return (document.getElementById('seudonimo').value || '').trim() || 'tu seudónimo'; }
+  function valorNombre() { return (document.getElementById('seudonimo').value || '').trim().slice(0, 40); }
+  function saludoValido(v) { return v === 'querido' || v === 'querida' || v === 'otro'; }
+
+  function mostrarErrorNombre(on) {
+    var input = document.getElementById('seudonimo');
+    document.getElementById('seudonimo-error').style.display = on ? 'flex' : 'none';
+    input.setAttribute('aria-invalid', on ? 'true' : 'false');
+  }
+  function mostrarErrorSaludo(on) {
+    document.getElementById('saludo-error').style.display = on ? 'flex' : 'none';
+    document.getElementById('g-saludo').setAttribute('aria-invalid', on ? 'true' : 'false');
+  }
 
   function pintarSaludo() {
     document.querySelectorAll('#g-saludo .op').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.saludo ? 'true' : 'false'); });
-    var neutro = !!st.saludo && st.saludo !== 'querido' && st.saludo !== 'querida';
-    document.getElementById('p-saludo-vista').style.display = neutro ? 'block' : 'none';
+    document.getElementById('p-saludo-vista').style.display = st.saludo === 'otro' ? 'block' : 'none';
     document.getElementById('p-saludo-nombre').textContent = nombre();
   }
 
@@ -122,11 +135,30 @@
     document.getElementById('p-tema-num').textContent = (st.tema % T.length + 1) + ' / ' + T.length;
   }
 
-  document.getElementById('seudonimo').addEventListener('input', pintarSaludo);
-  document.querySelectorAll('#g-saludo .op').forEach(function (b) { b.addEventListener('click', function () { st.saludo = b.dataset.v; pintarSaludo(); }); });
+  document.getElementById('seudonimo').addEventListener('input', function () {
+    pintarSaludo();
+    var v = valorNombre();
+    if (v) mostrarErrorNombre(false);
+    try { if (!v) sessionStorage.removeItem('kirco-seudonimo'); } catch (e) {}
+  });
+  document.querySelectorAll('#g-saludo .op').forEach(function (b) {
+    b.addEventListener('click', function () {
+      st.saludo = b.dataset.v;
+      pintarSaludo();
+      if (saludoValido(st.saludo)) mostrarErrorSaludo(false);
+    });
+  });
   document.querySelectorAll('#g-idea .op').forEach(function (b) { b.addEventListener('click', function () { st.idea = b.dataset.v; pintarIdea(); }); });
   document.getElementById('b-tema-ant').addEventListener('click', function () { st.tema = (st.tema - 1 + T.length) % T.length; pintarIdea(); });
   document.getElementById('b-tema-sig').addEventListener('click', function () { st.tema = (st.tema + 1) % T.length; pintarIdea(); });
+
+  try {
+    var ns = sessionStorage.getItem('kirco-seudonimo');
+    if (ns) document.getElementById('seudonimo').value = String(ns).trim().slice(0, 40);
+    var sg = sessionStorage.getItem('kirco-saludo');
+    if (sg === 'neutro') sg = 'otro';
+    if (saludoValido(sg)) st.saludo = sg;
+  } catch (e) {}
 
   pintarSaludo(); pintarDestinos(); pintarIdea();
 
@@ -149,10 +181,22 @@
 
   var cayendo = false;
   document.getElementById('b-empezar').addEventListener('click', function () {
-    if (cayendo) return; cayendo = true;
+    if (cayendo) return;
+    var s = valorNombre();
+    var malNombre = !s;
+    var malSaludo = !saludoValido(st.saludo);
+    mostrarErrorNombre(malNombre);
+    mostrarErrorSaludo(malSaludo);
+    if (malNombre) { document.getElementById('seudonimo').focus(); return; }
+    if (malSaludo) {
+      var primero = document.querySelector('#g-saludo .op');
+      if (primero) primero.focus();
+      return;
+    }
+    cayendo = true;
     try {
-      var s = nombre(); if (s && s !== 'tu seudónimo') sessionStorage.setItem('kirco-seudonimo', s);
-      sessionStorage.setItem('kirco-saludo', st.saludo || 'neutro');
+      sessionStorage.setItem('kirco-seudonimo', s);
+      sessionStorage.setItem('kirco-saludo', st.saludo);
       var dSel = bolsa.find(function (b) { return b.id === st.destino; });
       sessionStorage.setItem('kirco-destino-id', dSel ? dSel.id : '');
       var sal = !dSel ? '' : (dSel.saludo === 'querida' ? 'Querida ' + dSel.seudonimo + ':' : dSel.saludo === 'querido' ? 'Querido ' + dSel.seudonimo + ':' : 'Hola, ' + dSel.seudonimo + ':');

@@ -93,6 +93,8 @@
       <p id="acepto-error" role="alert" class="aviso-error" style="display:none;margin:0"><span aria-hidden="true" class="icono-error">!</span>Marca esta casilla para participar.</p>
     </div>
 
+    <p id="p-falta-identidad" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span><span>Falta tu nombre o el saludo. <a href="/navidad/presentate.html">Vuelve al paso 1</a> para completarlo; tu carta no se pierde.</span></p>
+
     <p id="p-error-envio" role="alert" class="aviso-error" style="display:none;margin:0"><span aria-hidden="true" class="icono-error">!</span><span id="p-error-envio-texto"></span></p>
 
     <button type="button" id="b-enviar" class="btn btn-carta" style="width:100%"><span id="b-enviar-texto">Enviar mi carta</span></button>
@@ -188,11 +190,23 @@
   function correoOk() { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(document.getElementById('correo').value || ''); }
   function aceptoOk() { return !!document.getElementById('acepto').checked; }
 
+  function datosIdentidad() {
+    var seud = '', sal = '';
+    try {
+      seud = (sessionStorage.getItem('kirco-seudonimo') || '').trim();
+      sal = (sessionStorage.getItem('kirco-saludo') || '').trim();
+    } catch (e) {}
+    if (sal === 'neutro') sal = 'otro';
+    var okSal = sal === 'querido' || sal === 'querida' || sal === 'otro';
+    return { seudonimo: seud, saludo: okSal ? sal : '', ok: !!(seud && okSal) };
+  }
+
   function pintarValidacion() {
-    var cOk = correoOk(), aOk = aceptoOk(), valido = cOk && aOk;
+    var cOk = correoOk(), aOk = aceptoOk(), idn = datosIdentidad(), valido = cOk && aOk && idn.ok;
     document.getElementById('correo').classList.toggle('err', intento && !cOk);
     document.getElementById('correo-error').style.display = (intento && !cOk) ? 'flex' : 'none';
     document.getElementById('acepto-error').style.display = (intento && !aOk) ? 'flex' : 'none';
+    document.getElementById('p-falta-identidad').style.display = idn.ok ? 'none' : 'flex';
     document.getElementById('b-enviar').setAttribute('aria-disabled', valido ? 'false' : 'true');
     document.getElementById('p-bloqueado').style.display = valido ? 'none' : 'block';
     return valido;
@@ -213,9 +227,11 @@
   }
 
   function enviarApi() {
+    var idn = datosIdentidad();
+    if (!idn.ok) return Promise.resolve({ status: 422, body: { error: 'Falta tu nombre o el saludo.' } });
     var payload = {
-      seudonimo: (function () { try { return sessionStorage.getItem('kirco-seudonimo') || ''; } catch (e) { return ''; } })(),
-      saludo: (function () { try { return sessionStorage.getItem('kirco-saludo') || 'neutro'; } catch (e) { return 'neutro'; } })(),
+      seudonimo: idn.seudonimo,
+      saludo: idn.saludo,
       idea: (function () { try { return sessionStorage.getItem('kirco-tema') || null; } catch (e) { return null; } })(),
       texto: (function () { try { return sessionStorage.getItem('kirco-texto') || ''; } catch (e) { return ''; } })(),
       destino_carta_id: (function () { try { return sessionStorage.getItem('kirco-destino-id') || null; } catch (e) { return null; } })() || null,
@@ -228,6 +244,7 @@
 
   document.getElementById('b-enviar').addEventListener('click', function () {
     if (cayendo) return;
+    if (!datosIdentidad().ok) { pintarValidacion(); return; }
     if (!pintarValidacion()) { intento = true; pintarValidacion(); return; }
     cayendo = true;
     document.getElementById('b-enviar').setAttribute('aria-disabled', 'true');

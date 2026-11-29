@@ -8,6 +8,7 @@ const filtro = require('./_filtro');
 const TOTAL = 100;
 const PLAZO_UTC = '2026-12-23T22:59:59Z'; // 23/12/2026 23:59 Europe/Madrid
 const SALUDOS_VALIDOS = { querido: 'querido', querida: 'querida', neutro: 'otro', otro: 'otro' };
+const SALUDO_INVALIDO = 'Elige cómo quieres que te saluden: Querido, Querida u Otro.';
 
 function correoValido(correo) {
   return typeof correo === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo);
@@ -27,7 +28,7 @@ module.exports = async function handler(req, res) {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   body = body || {};
 
-  const seudonimo = String(body.seudonimo || '').trim().slice(0, 40);
+  const seudonimo = String(body.seudonimo || '').trim();
   const correo = String(body.correo || '').trim().toLowerCase();
   const texto = String(body.texto || '').trim();
   const idea = body.idea ? String(body.idea).trim().slice(0, 400) : null;
@@ -37,7 +38,8 @@ module.exports = async function handler(req, res) {
 
   if (!acepto18) return res.status(422).json({ error: 'Marca la casilla: tienes que tener 18 años o más y aceptar la política de privacidad.' });
   if (!seudonimo) return res.status(422).json({ error: 'Escribe tu nombre o seudónimo.' });
-  if (!saludo) return res.status(422).json({ error: 'Elige cómo quieres que te saluden.' });
+  if (seudonimo.length > 40) return res.status(422).json({ error: 'Tu nombre o seudónimo es demasiado largo (máximo 40 caracteres).' });
+  if (!saludo) return res.status(422).json({ error: SALUDO_INVALIDO });
   if (!correoValido(correo)) return res.status(422).json({ error: 'Escribe un correo válido.' });
   if (texto.length < 80) return res.status(422).json({ error: 'Escribe un poquito más: hacen falta al menos 80 caracteres.' });
   if (texto.length > 3000) return res.status(422).json({ error: 'Tu carta es demasiado larga.' });
