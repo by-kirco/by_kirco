@@ -2,8 +2,7 @@
    Página pública /navidad/abrir.html. Nunca expone correos ni datos de otras cartas:
    solo lo mínimo para mostrar la carta recibida (si ya hay una asignada) a quien tiene el token. */
 const { getSupabase } = require('./_supabase');
-
-const OBJETIVO_25 = Date.UTC(2026, 11, 24, 23, 0, 0); // 25/12/2026 00:00 Europe/Madrid (CET, UTC+1)
+const { objetivoEfectivo, ahoraEsDia25 } = require('./_fechas');
 
 function saludoCarta(saludo, seudonimo) {
   const nombre = seudonimo || 'alguien';
@@ -42,9 +41,14 @@ module.exports = async function handler(req, res) {
     }
     if (!d) return res.status(404).json({ estado: 'no_encontrada' });
 
+    /* Nada se abre antes del 25, tenga carta de un inscrito o de reserva. */
+    if (!ahoraEsDia25()) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ estado: 'antes', objetivo: new Date(objetivoEfectivo()).toISOString() });
+    }
+
     if (!d.recibe_carta_id && !d.recibe_reserva_id) {
       res.setHeader('Cache-Control', 'no-store');
-      if (Date.now() < OBJETIVO_25) return res.status(200).json({ estado: 'antes', objetivo: new Date(OBJETIVO_25).toISOString() });
       return res.status(200).json({ estado: 'camino' });
     }
 

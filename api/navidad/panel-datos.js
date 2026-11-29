@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
     {
       const r = await supabase
         .from('cartas')
-        .select('id, seudonimo, correo, idea, texto, destino_carta_id, estado, recibe_carta_id, recibe_reserva_id, creada_at')
+        .select('id, seudonimo, correo, idea, texto, destino_carta_id, estado, recibe_carta_id, recibe_reserva_id, enviada_25_at, creada_at')
         .order('creada_at', { ascending: true });
       if (r.error && String(r.error.message || '').includes('recibe_reserva_id')) {
         console.error('panel-datos.js: recibe_reserva_id no disponible (¿falta aplicar schema.sql?)', r.error.message);
@@ -36,7 +36,7 @@ module.exports = async function handler(req, res) {
           .select('id, seudonimo, correo, idea, texto, destino_carta_id, estado, recibe_carta_id, creada_at')
           .order('creada_at', { ascending: true });
         if (r2.error) throw r2.error;
-        cartas = (r2.data || []).map((c) => Object.assign({ recibe_reserva_id: null }, c));
+        cartas = (r2.data || []).map((c) => Object.assign({ recibe_reserva_id: null, enviada_25_at: null }, c));
       } else {
         if (r.error) throw r.error;
         cartas = r.data;
@@ -99,20 +99,27 @@ module.exports = async function handler(req, res) {
       };
     });
 
+    const fichaAprobada = (c, reservaPendiente) => {
+      const elegidaPorCarta = elegidaPor.get(c.id);
+      return {
+        id: c.id,
+        nombre: c.seudonimo,
+        para: nombrePara(c),
+        fecha: fechaCorta(c.creada_at),
+        texto: c.texto || '',
+        yaElegida: reservaPendiente ? null : (elegidaPorCarta ? elegidaPorCarta.seudonimo : null),
+        esDeKirco: !!(c.correo && c.correo.indexOf('by.kirco+') === 0),
+        recibe_reserva_id: reservaPendiente ? c.recibe_reserva_id : null,
+        enviada_25_at: c.enviada_25_at || null,
+        reservaPendiente
+      };
+    };
     const aprobadasRevisables = aprobadas
       .filter((c) => !c.recibe_carta_id && !c.recibe_reserva_id) // una vez repartida, ya es tarde para rechazarla
-      .map((c) => {
-        const elegidaPorCarta = elegidaPor.get(c.id);
-        return {
-          id: c.id,
-          nombre: c.seudonimo,
-          para: nombrePara(c),
-          fecha: fechaCorta(c.creada_at),
-          texto: c.texto || '',
-          yaElegida: elegidaPorCarta ? elegidaPorCarta.seudonimo : null,
-          esDeKirco: !!(c.correo && c.correo.indexOf('by.kirco+') === 0)
-        };
-      });
+      .map((c) => fichaAprobada(c, false));
+    const reservasPendientes = aprobadas
+      .filter((c) => c.recibe_reserva_id && !c.enviada_25_at)
+      .map((c) => fichaAprobada(c, true));
 
     const ultimas = (cartas || [])
       .slice()
@@ -155,7 +162,7 @@ module.exports = async function handler(req, res) {
     });
 
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({ kpis, cola, aprobadas: aprobadasRevisables, reservaDisponibles, notas, ultimas, vacio: cola.length === 0 });
+    return res.status(200).json({ kpis, cola, aprobadas: aprobadasRevisables.concat(reservasPendientes), reservaDisponibles, notas, ultimas, vacio: cola.length === 0 });
   } catch (e) {
     console.error('panel-datos.js', { name: e && e.name, message: e && e.message, code: e && e.code, details: e && e.details, hint: e && e.hint });
     return res.status(500).json({ error: 'No hemos podido cargar los datos del panel.' });

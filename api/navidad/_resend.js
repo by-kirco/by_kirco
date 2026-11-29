@@ -2,7 +2,16 @@
    RESEND_API_KEY y EMAIL_FROM viven solo como variables de entorno en Vercel; nunca en el repo.
    Usa fetch nativo contra la API de Resend, sin añadir el SDK como dependencia. */
 
+let implPruebas = null;
+let cuentaEmails = 0;
+
 async function enviaEmail({ to, subject, html }) {
+  cuentaEmails += 1;
+  if (implPruebas) return implPruebas({ to, subject, html });
+  return enviaEmailReal({ to, subject, html });
+}
+
+async function enviaEmailReal({ to, subject, html }) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM || 'by_kirco <onboarding@resend.dev>';
   if (!apiKey) {
@@ -31,4 +40,22 @@ async function enviaEmail({ to, subject, html }) {
   }
 }
 
-module.exports = { enviaEmail };
+function setEnviaEmailForTests(fn) {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('setEnviaEmailForTests no está disponible en producción.');
+  }
+  implPruebas = fn;
+  cuentaEmails = 0;
+}
+
+function resetEnviaEmailForTests() {
+  if (process.env.NODE_ENV === 'production') return;
+  implPruebas = null;
+  cuentaEmails = 0;
+}
+
+function llamadasEmail() {
+  return cuentaEmails;
+}
+
+module.exports = { enviaEmail, setEnviaEmailForTests, resetEnviaEmailForTests, llamadasEmail };

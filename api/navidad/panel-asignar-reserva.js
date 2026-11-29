@@ -1,12 +1,15 @@
 /* POST /api/navidad/panel-asignar-reserva — solo con sesión de Sara.
    body: { id (carta aprobada), reservaId (cartas_reserva) }
-   Asigna a mano una carta de reserva a alguien aprobado, sin esperar a que haya pareja real
-   ni al reparto automático del 25 (que sigue sin construirse). Marca la carta de reserva
-   como usada y manda ya el email de entrega. Elegida por Sara, no al azar. */
+   Asigna a mano una carta de reserva. No envía el correo: enviada_25_at se queda
+   en null (pendiente). El envío lo hace panel-repartir a partir del 25/12 00:00
+   (hora de Madrid). Ver _fechas.js. */
 const { requiereSesion } = require('./_auth');
 const { getSupabase } = require('./_supabase');
-const { enviaEmail } = require('./_resend');
-const { plantillaEntrega } = require('./_emailTemplates');
+const { ahoraEsDia25, objetivoEfectivo } = require('./_fechas');
+
+function conflictoUnico(error) {
+  return !!(error && String(error.code) === '23505');
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -38,14 +41,19 @@ module.exports = async function handler(req, res) {
 
     const { data: carta, error: errUpdate } = await supabase
       .from('cartas')
-      .update({ recibe_reserva_id: reservaId, enviada_25_at: new Date().toISOString() })
+      .update({ recibe_reserva_id: reservaId })
       .eq('id', id)
       .eq('estado', 'aprobada')
       .is('recibe_carta_id', null)
       .is('recibe_reserva_id', null)
-      .select('id, token, seudonimo, correo, estado')
+      .select('id, token, seudonimo, correo, estado, enviada_25_at')
       .maybeSingle();
-    if (errUpdate) throw errUpdate;
+    if (errUpdate) {
+      if (conflictoUnico(errUpdate)) {
+        return res.status(409).json({ error: 'Esa carta de reserva ya está asignada a otra persona.' });
+      }
+      throw errUpdate;
+    }
     if (!carta) return res.status(409).json({ error: 'Esa carta ya no está disponible para asignarle una reserva (puede que ya tenga una pareja, o que ya no esté aprobada).' });
 
     const { data: reservaMarcada, error: errMarcar } = await supabase
@@ -55,20 +63,24 @@ module.exports = async function handler(req, res) {
       .eq('usada', false)
       .select('id')
       .maybeSingle();
-    if (errMarcar) throw errMarcar;
-    if (!reservaMarcada) {
-      // Carrera rarísima: otra persona usó la misma reserva justo ahora. Deshacemos la asignación.
-      await supabase.from('cartas').update({ recibe_reserva_id: null, enviada_25_at: null }).eq('id', carta.id);
+    if (errMarcar || !reservaMarcada) {
+      await supabase.from('cartas').update({ recibe_reserva_id: null }).eq('id', carta.id);
+      if (errMarcar && !conflictoUnico(errMarcar)) throw errMarcar;
       return res.status(409).json({ error: 'Esa carta de reserva se acaba de usar con otra persona justo ahora. Elige otra.' });
     }
 
-    const enlaceCarta = `https://www.bykirco.com/navidad/abrir.html?t=${carta.token}`;
-    const plantilla = plantillaEntrega({ seudonimo: carta.seudonimo, enlaceCarta, bloqueSiAprobada: carta.estado === 'aprobada' });
-    const envio = await enviaEmail({ to: carta.correo, subject: plantilla.subject, html: plantilla.html });
-    if (!envio.ok) console.error('panel-asignar-reserva.js: email no enviado', envio.error);
-
-    return res.status(200).json({ ok: true, id: carta.id, email: envio.ok });
+    /* Asignar no envía el correo, ni antes ni después del 25. */
+    return res.status(200).json({
+      ok: true,
+      id: carta.id,
+      pendienteEnvio: true,
+      yaEsDia25: ahoraEsDia25(),
+      objetivo: new Date(objetivoEfectivo()).toISOString()
+    });
   } catch (e) {
+    if (conflictoUnico(e)) {
+      return res.status(409).json({ error: 'Esa carta de reserva ya está asignada a otra persona.' });
+    }
     console.error('panel-asignar-reserva.js', { name: e && e.name, message: e && e.message, code: e && e.code, details: e && e.details, hint: e && e.hint });
     return res.status(500).json({ error: 'No he podido asignar la carta de reserva. Inténtalo de nuevo.' });
   }

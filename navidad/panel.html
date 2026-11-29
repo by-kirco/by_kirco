@@ -102,8 +102,9 @@
         <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Añade una carta de reserva al buzón como si la hubiese escrito by.kirco@gmail.com (todos los avisos llegan a ese correo real, con un alias +). Entra en el reparto como una más: puede tocarle a alguien, y a su vez le llegará una carta de verdad — queda equilibrado.</p>
         <div id="p-kirco-relleno"></div>
         <hr style="width:100%;border:none;border-top:2px dashed var(--k-tinta-suave);margin:4px 0">
-        <button type="button" id="p-repartir" class="p-pill p-naranja">Repartir ahora (prueba)</button>
-        <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Empareja las cartas aprobadas sin repartir y manda ya el email de entrega. Esto NO es el sorteo automático del 25 — es solo para probar con cartas de prueba antes de esa fecha. Hacen falta al menos 2 aprobadas sin repartir.</p>
+        <button type="button" id="p-repartir" class="p-pill p-naranja">Repartir ahora</button>
+        <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Empareja las cartas aprobadas. Los correos de entrega, también los de las reservas ya asignadas, salen al pulsar Repartir a partir del 25/12 a las 00:00 (hora de Madrid).</p>
+        <div id="p-reparto-aviso" style="display:none;flex-direction:column;gap:8px"></div>
       </aside>
     </div>
   </div>
@@ -199,6 +200,7 @@
 
   function wireAccionesCarta(art) {
     var motivoBox = art.querySelector('.p-motivo');
+    if (!motivoBox) return;
     var botonesBox = art.querySelector('.p-botones');
     var otroInput = art.querySelector('.p-motivo-otro');
     art.querySelectorAll('input[name="motivo"]').forEach(function (r) {
@@ -270,7 +272,7 @@
     }).join('');
     return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
       '<select class="campo p-reserva-select" style="height:40px;flex:1 1 200px"><option value="">— elige una carta de reserva —</option>' + opciones + '</select>' +
-      '<button type="button" class="p-pill p-verde" data-accion="asignar-reserva">Mandarle esta</button></div>';
+      '<button type="button" class="p-pill p-verde" data-accion="asignar-reserva">Asignar (se envía el 25)</button></div>';
   }
 
   function pintarKircoRelleno(reservaDisponibles) {
@@ -304,6 +306,13 @@
     var host = document.getElementById('p-aprobadas');
     if (!aprobadas || !aprobadas.length) { host.innerHTML = '<div style="padding:20px 16px;text-align:center;border-radius:20px;background:var(--k-papel)"><p style="margin:0;font-size:14px;color:var(--k-tinta-suave)">No hay cartas aprobadas sin repartir.</p></div>'; return; }
     host.innerHTML = aprobadas.map(function (c) {
+      if (c.reservaPendiente) {
+        return '<article class="p-carta" data-id="' + escapa(c.id) + '">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">' +
+          '<p class="etiqueta" style="margin:0;font-size:13px">' + escapa(c.nombre) + ' → ' + escapa(c.para) + ' · ' + escapa(c.fecha) + '</p>' +
+          '<span class="p-badge p-badge-yellow">Reserva asignada · se envía el 25</span></div>' +
+          '<p class="manuscrita" style="margin:0;font-size:20px;line-height:1.4;white-space:pre-wrap">' + escapa(c.texto) + '</p></article>';
+      }
       return '<article class="p-carta" data-id="' + escapa(c.id) + '">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">' +
         '<p class="etiqueta" style="margin:0;font-size:13px">' + escapa(c.nombre) + (c.esDeKirco ? ' <span style="color:var(--k-naranja-deep)">· relleno de Kirco</span>' : '') + ' → ' + escapa(c.para) + ' · ' + escapa(c.fecha) + '</p>' +
@@ -311,7 +320,7 @@
         textoEditableHtml(c.texto) +
         motivoBoxHtml() +
         '<div style="padding:12px 14px;border-radius:13px;background:var(--k-verde-tint);border:1.5px solid var(--k-verde)">' +
-        '<p style="margin:0 0 8px;font-size:13px;font-weight:700">Si quieres, mándale ya una carta de reserva (sin esperar a que tenga pareja):</p>' +
+        '<p style="margin:0 0 8px;font-size:13px;font-weight:700">Si quieres, asígnale una carta de reserva (el correo sale el 25):</p>' +
         reservaBoxHtml(reservaDisponibles) +
         '</div>' +
         '<div class="p-botones" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">' +
@@ -327,13 +336,12 @@
         var select = art.querySelector('.p-reserva-select');
         var reservaId = select ? select.value : '';
         if (!reservaId) { alert('Elige primero qué carta de reserva quieres mandarle.'); return; }
-        if (!confirm('¿Mandar esta carta de reserva ahora mismo? Se envía el email de entrega de verdad.')) return;
+        if (!confirm('Se asigna ahora, pero el correo no sale hasta que pulses Repartir a partir del 25/12 a las 00:00.')) return;
         var id = art.getAttribute('data-id');
         art.querySelectorAll('button, select').forEach(function (x) { x.disabled = true; });
         api('panel-asignar-reserva', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, reservaId: reservaId }) })
           .then(function (res) {
             if (res.status === 200) {
-              if (res.body && res.body.email === false) alert('Asignada, pero el email no se ha podido mandar. Revisa la configuración de Resend.');
               cargarDatos();
             } else {
               alert((res.body && res.body.error) || 'No se pudo asignar.');
@@ -432,17 +440,44 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cartas-by-kirco.csv'; a.click();
   });
 
+  function nombresDe(arr) {
+    if (!arr || !arr.length) return 'ninguna';
+    return arr.map(function (c) { return c.seudonimo || c.id; }).join(', ');
+  }
+
+  function pintarAvisoReparto(body) {
+    var host = document.getElementById('p-reparto-aviso');
+    if (!host) return;
+    var partes = [];
+    if (body.mensaje) partes.push('<p style="margin:0">' + escapa(body.mensaje) + '</p>');
+    if (body.cartasSinDestinatario && body.cartasSinDestinatario.length) {
+      partes.push('<p class="aviso-error" role="alert" style="margin:0"><span class="icono-error" aria-hidden="true">!</span><span>Estas cartas se quedan sin destinatario: ' + escapa(nombresDe(body.cartasSinDestinatario)) + '.</span></p>');
+    }
+    if (body.sinCarta && body.sinCarta.length) {
+      partes.push('<p class="aviso-error" role="status" style="margin:0"><span class="icono-error" aria-hidden="true">!</span><span>Estas personas se quedan sin carta: ' + escapa(nombresDe(body.sinCarta)) + '. Puedes asignarles una reserva a mano.</span></p>');
+    }
+    if (!partes.length) { host.style.display = 'none'; host.innerHTML = ''; return; }
+    host.style.display = 'flex';
+    host.innerHTML = partes.join('');
+  }
+
   document.getElementById('p-repartir').addEventListener('click', function () {
-    if (!confirm('¿Repartir ahora las cartas aprobadas sin repartir? Se manda ya el email de entrega a quien le toque. No es el sorteo del 25, es solo para probar.')) return;
+    if (!confirm('¿Repartir ahora? Se emparejan las cartas. Los correos se envían al pulsar Repartir a partir del 25/12 a las 00:00 (hora de Madrid).')) return;
     var b = document.getElementById('p-repartir');
     b.disabled = true;
     api('panel-repartir', { method: 'POST' }).then(function (res) {
       b.disabled = false;
       if (res.status === 200) {
-        var emailsFallidos = (res.body.resultados || []).filter(function (r) { return r.ok && r.email === false; }).length;
-        var mensaje = 'Repartidas ' + res.body.repartidas + ' de ' + res.body.total + ' cartas.';
-        if (emailsFallidos) mensaje += ' Ojo: a ' + emailsFallidos + ' no se les pudo mandar el email (revisa la configuración de Resend).';
-        alert(mensaje);
+        var body = res.body || {};
+        pintarAvisoReparto(body);
+        alert([
+          'Emparejadas: ' + (body.emparejadas || 0),
+          'Enviados: ' + (body.enviados || 0),
+          'Fallidos: ' + (body.fallidos || 0),
+          'Pendientes: ' + (body.enviosPendientes || 0),
+          'Sin destinatario: ' + nombresDe(body.cartasSinDestinatario),
+          'Sin carta: ' + nombresDe(body.sinCarta)
+        ].concat(body.mensaje ? [body.mensaje] : []).join('\n'));
         cargarDatos();
       } else {
         alert((res.body && res.body.error) || 'No se pudo repartir.');

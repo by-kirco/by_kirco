@@ -67,7 +67,17 @@ async function usuarioDeSesion(req, res) {
   return null;
 }
 
+let forzarSesion = false;
+let sesionFalsa = null;
+
 async function requiereSesion(req, res) {
+  if (forzarSesion) {
+    if (!sesionFalsa) {
+      res.status(401).json({ error: 'No autorizada.' });
+      return null;
+    }
+    return sesionFalsa;
+  }
   const sesion = await usuarioDeSesion(req, res);
   if (!sesion) {
     res.status(401).json({ error: 'No autorizada.' });
@@ -88,4 +98,18 @@ async function iniciarSesion(email, password) {
   return supabase.auth.signInWithPassword({ email, password });
 }
 
-module.exports = { usuarioDeSesion, requiereSesion, iniciarSesion, establecerCookiesSesion, limpiarCookiesSesion };
+function setSesionForTests(user) {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('setSesionForTests no está disponible en producción.');
+  }
+  forzarSesion = true;
+  sesionFalsa = user;
+}
+
+function resetSesionForTests() {
+  if (process.env.NODE_ENV === 'production') return;
+  forzarSesion = false;
+  sesionFalsa = null;
+}
+
+module.exports = { usuarioDeSesion, requiereSesion, iniciarSesion, establecerCookiesSesion, limpiarCookiesSesion, setSesionForTests, resetSesionForTests };
