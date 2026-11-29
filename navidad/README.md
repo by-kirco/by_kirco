@@ -27,30 +27,35 @@ Flujo completo de quien participa, conectado a Supabase de verdad:
 
 Emails automáticos (Resend), en voz de Kirco ("yo") salvo el pie legal ("nosotros"):
 aprobar, rechazar (con el motivo elegido en el panel), reenvío de nota de agradecimiento, y
-"Feliz Navidad, alguien te ha escrito esto para ti" (se dispara con "Repartir ahora", ver abajo).
+"Feliz Navidad, alguien te ha escrito esto para ti" (se dispara con "Repartir ahora" a partir
+del 25/12 a las 00:00, hora de Madrid).
 
-### Reparto manual, para pruebas (botón "Repartir ahora (prueba)" en el panel)
+### Reparto manual (botón "Repartir ahora" en el panel)
 
-El panel tiene un botón que empareja las cartas aprobadas sin repartir (respeta los destinos
-elegidos a mano, reparte al azar entre el resto, sin que nadie se escriba a sí mismo) y manda ya
-el email "Feliz Navidad..." a cada una. En cuanto una carta tiene `recibe_carta_id` asignado,
-`/navidad/abrir.html` la muestra al momento — **no hace falta esperar al 25 de diciembre**: la
-fecha solo bloquea a quien todavía no tiene nada asignado. Así se puede probar el flujo completo
-(email de entrega → abrir la carta → mandar las gracias) cualquier día, con un puñado de cartas
-de prueba aprobadas (`POST /api/navidad/panel-repartir`).
+El botón empareja las cartas aprobadas que todavía no tienen destinatario. Quien ya recibió
+una reserva sigue entrando como remitente, para que su carta no se quede sin nadie. Si un
+destino elegido ya no está libre, esa carta pasa al azar en vez de parar el reparto. Nadie
+recibe la suya ni dos cartas. Si sobran cartas sin destinatario, o personas sin carta, el
+panel las muestra: las segundas se resuelven asignando una reserva a mano.
 
-**Esto NO es el reparto automático real del 25 de diciembre** (eso sigue sin construirse: haría
-falta decidir el reparto de las 100 cartas reales a las 00:00 hora de Madrid, probablemente con
-un cron — limitación del plan Hobby de Vercel a tener en cuenta). "Repartir ahora" es un disparador
-manual pensado para probar con pocas cartas, no para usarse el día de verdad con el buzón completo.
+Emparejar no envía correos. Los correos de entrega (cartas emparejadas y reservas ya
+asignadas con `enviada_25_at` vacío) salen solo si ya es 25/12 a las 00:00 (hora de Madrid),
+de uno en uno. Si un envío falla, esa carta sigue pendiente para el siguiente clic. Antes
+de esa hora, `/navidad/abrir.html` responde `estado: 'antes'` aunque ya haya una carta
+asignada: no se abre nada y no se marca `abierta_at`.
+
+Para adelantar esa fecha en local o en un deploy de preview, la variable
+`NAVIDAD_APERTURA_PRUEBAS` (fecha ISO) se lee solo si `VERCEL_ENV` no es `production`.
+En producción se ignora. No está creada en Vercel: si hace falta en Preview, se pone a mano.
+
+Sigue sin haber un cron que pulse Repartir solo a las 00:00. Hay que entrar al panel.
 
 ### Asignar una carta de reserva a mano (botón en cada tarjeta de "Ya aprobadas")
 
-Cuando alguien aprobado se queda sin pareja (por ejemplo, una sola carta aprobada: "Repartir
-ahora" exige mínimo 2), Sara puede elegir ella misma, en un desplegable, cuál de las cartas de
-reserva sin usar mandarle — no es automático ni al azar. Al confirmar, se marca esa reserva como
-usada (`cartas_reserva.usada`), la carta deja de aparecer en "Ya aprobadas" y se manda ya el
-email de entrega real. En `/navidad/abrir.html` se ve igual que una carta normal, firmada "Kirco".
+Sara elige una reserva sin usar y pulsa «Asignar (se envía el 25)». Se guarda
+`recibe_reserva_id` y la reserva queda `usada`, pero `enviada_25_at` sigue vacío y no
+sale ningún correo. La tarjeta muestra «Reserva asignada · se envía el 25» hasta que
+Repartir, ya en esa fecha, mande el email. En `/navidad/abrir.html` no se ve antes del 25.
 
 ### Añadir una carta de reserva como "carta de Kirco" (aside "Fechas y acciones")
 
@@ -89,8 +94,15 @@ correspondiente en `correos_bloqueados` desde el SQL Editor de Supabase.
   decidir por su cuenta cuándo hace falta una carta de reserva).
 
 El esquema de datos (`supabase/schema.sql`) ya incluye las columnas (`abierta_at`, `motivo`,
-`recibe_reserva_id`) y la tabla `cartas_reserva` preparadas para cuando se construya esa fase,
-y también la tabla `correos_bloqueados` del bloqueo manual descrito arriba.
+`recibe_reserva_id`, `enviada_25_at`) y la tabla `cartas_reserva`, y también la tabla
+`correos_bloqueados` del bloqueo manual descrito arriba.
+
+Índices únicos para que una carta o una reserva no se asignen dos veces:
+`supabase/migrations/20261129000000_reservas_unicas.sql`, en la raíz del repo. **No se ha
+ejecutado.** Hay que lanzarlo a mano en Supabase → SQL Editor, y solo con OK de Sara. El
+código funciona igual si esos índices todavía no existen. Si saltan (`23505`) al asignar
+una reserva o al convertirla en carta, la API responde 409. En Repartir, ese conflicto
+se salta en esa pareja y se sigue con el resto, para no dejar correos pendientes sin enviar.
 
 ## Puesta en marcha
 
