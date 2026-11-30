@@ -2,9 +2,7 @@
    Fase A: empareja cartas aprobadas. Quien recibió una reserva también puede ser
    remitente, para que su carta no se quede sin destinatario. No marca enviada_25_at.
    Fase B: a partir del 25/12 00:00 (hora de Madrid) envía los correos pendientes,
-   incluidos los de reserva. Si el envío falla, la carta sigue pendiente.
-   body.prueba === true (botón temporal): salta ahoraEsDia25() solo en la fase B,
-   y solo para cartas ya emparejadas, aprobadas y con enviada_25_at null. */
+   incluidos los de reserva. Si el envío falla, la carta sigue pendiente. */
 const { requiereSesion } = require('./_auth');
 const { getSupabase } = require('./_supabase');
 const { enviaEmail } = require('./_resend');
@@ -28,18 +26,6 @@ function porId(a, b) {
 
 function ficha(c) {
   return { id: c.id, seudonimo: c.seudonimo };
-}
-
-function cuerpoPeticion(req) {
-  let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch (e) { body = {}; }
-  }
-  return body || {};
-}
-
-function yaEmparejadaAprobada(c) {
-  return c.estado === 'aprobada' && !c.enviada_25_at && !!(c.recibe_carta_id || c.recibe_reserva_id);
 }
 
 function emparejaAlAzar(senders, targets) {
@@ -119,12 +105,9 @@ module.exports = async function handler(req, res) {
   const usuario = await requiereSesion(req, res);
   if (!usuario) return;
 
-  const prueba = cuerpoPeticion(req).prueba === true;
-
   try {
     const supabase = getSupabase();
     const cartas = await leeCartas(supabase);
-    const idsYaListas = new Set(cartas.filter(yaEmparejadaAprobada).map((c) => c.id));
     const aprobadas = cartas.filter((c) => c.estado === 'aprobada');
     const yaEntregadas = new Set(cartas.map((c) => c.recibe_carta_id).filter(Boolean));
     const senders = aprobadas.filter((c) => !yaEntregadas.has(c.id));
@@ -159,15 +142,14 @@ module.exports = async function handler(req, res) {
     const trasEmparejar = await leeCartas(supabase);
     const tienenReceptor = new Set(trasEmparejar.map((c) => c.recibe_carta_id).filter(Boolean));
     const pendientes = trasEmparejar.filter((c) => !c.enviada_25_at && (c.recibe_carta_id || c.recibe_reserva_id));
-    const aEnviar = prueba ? pendientes.filter((c) => idsYaListas.has(c.id)) : pendientes;
 
     let enviados = 0;
     let fallidos = 0;
     const errores = [];
-    if (prueba || ahoraEsDia25()) {
-      for (let i = 0; i < aEnviar.length; i++) {
+    if (ahoraEsDia25()) {
+      for (let i = 0; i < pendientes.length; i++) {
         if (i > 0) await pausa(PAUSA_MS);
-        const carta = aEnviar[i];
+        const carta = pendientes[i];
         const enlaceCarta = `https://www.bykirco.com/navidad/abrir.html?t=${carta.token}`;
         const plantilla = plantillaEntrega({
           seudonimo: carta.seudonimo,
@@ -217,7 +199,7 @@ module.exports = async function handler(req, res) {
       errores,
       enviosPendientes
     };
-    if (!prueba && !ahoraEsDia25()) cuerpo.mensaje = MENSAJE_ANTES;
+    if (!ahoraEsDia25()) cuerpo.mensaje = MENSAJE_ANTES;
     return res.status(200).json(cuerpo);
   } catch (e) {
     if (conflictoUnico(e)) {

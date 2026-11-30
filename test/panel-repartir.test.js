@@ -172,63 +172,6 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     assert.equal(fake.tables.cartas[0].enviada_25_at, null);
   });
 
-  it('sin sesión, el flag de prueba responde 401 y no envía', async () => {
-    setSesionForTests(null);
-    const fake = createFakeSupabase({
-      cartas: [carta({ id: 'a', recibe_reserva_id: 'r1', correo: 'ana@example.com' })]
-    });
-    const res = await post(fake, { prueba: true });
-    assert.equal(res.statusCode, 401);
-    assert.equal(llamadasEmail(), 0);
-    assert.equal(fake.tables.cartas[0].enviada_25_at, null);
-  });
-
-  it('con sesión y flag de prueba envía las ya emparejadas aunque no sea el 25', async () => {
-    const fake = createFakeSupabase({
-      cartas: [
-        carta({ id: 'a', recibe_reserva_id: 'r1', correo: 'ana@example.com', token: 'tok-a' }),
-        carta({ id: 'b', correo: 'bea@example.com', token: 'tok-b' }),
-        carta({ id: 'c', correo: 'ciro@example.com', token: 'tok-c' })
-      ]
-    });
-    const res = await post(fake, { prueba: true });
-    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
-    assert.equal(res.body.enviados, 1);
-    assert.equal(res.body.fallidos, 0);
-    assert.equal(enviados.length, 1);
-    assert.equal(enviados[0].to, 'ana@example.com');
-    assert.match(enviados[0].html, /abrir\.html\?t=tok-a/);
-    assert.ok(fake.tables.cartas.find((c) => c.id === 'a').enviada_25_at);
-    assert.ok(fake.tables.cartas.filter((c) => c.id !== 'a').every((c) => c.enviada_25_at == null));
-    assert.equal(res.body.errores.length, 0);
-  });
-
-  it('sin flag sigue sin enviar antes del 25', async () => {
-    const fake = createFakeSupabase({
-      cartas: [carta({ id: 'a', recibe_reserva_id: 'r1', correo: 'ana@example.com' })]
-    });
-    const res = await post(fake, {});
-    assert.equal(res.statusCode, 200);
-    assert.equal(llamadasEmail(), 0);
-    assert.equal(res.body.enviados, 0);
-    assert.match(res.body.mensaje, /25\/12 00:00/);
-    assert.equal(fake.tables.cartas[0].enviada_25_at, null);
-  });
-
-  it('el flag devuelve el mensaje de Resend si el envío falla', async () => {
-    resetEnviaEmailForTests();
-    setEnviaEmailForTests(async () => ({ ok: false, error: 'Resend respondió 422' }));
-    const fake = createFakeSupabase({
-      cartas: [carta({ id: 'a', recibe_reserva_id: 'r1', correo: 'ana@example.com' })]
-    });
-    const res = await post(fake, { prueba: true });
-    assert.equal(res.statusCode, 200);
-    assert.equal(res.body.enviados, 0);
-    assert.equal(res.body.fallidos, 1);
-    assert.deepEqual(res.body.errores, ['Resend respondió 422']);
-    assert.equal(fake.tables.cartas[0].enviada_25_at, null);
-  });
-
   it('con menos de 2 cartas en el pool sigue enviando las reservas pendientes', async () => {
     dia25();
     const fake = createFakeSupabase({

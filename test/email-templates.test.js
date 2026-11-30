@@ -142,12 +142,42 @@ describe('plantillas de correo', () => {
       assert.ok(cierraTablaAntesDe(p.html, abreAzul, '>www.bykirco.com</a>'), 'el azul se cierra antes del pie');
       const pie = p.html.slice(tablas[tablas.length - 1].index);
       assert.match(pie, />www\.bykirco\.com<\/a>/);
-      assert.match(pie, /ola_email\.png/);
       assert.match(pie, /padding:20px 32px 28px/);
       assert.doesNotMatch(pie, /#1D2657/);
+      assert.doesNotMatch(pie, /ola_email/);
+      assert.doesNotMatch(p.html, /ola_email/);
       assert.doesNotMatch(p.html.slice(pieTexto), /#1D2657/);
       assert.doesNotMatch(p.html, /min-height|height:\s*100%/);
+      assert.match(p.html, /name="color-scheme" content="light only"/);
+      assert.match(p.html, /name="supported-color-schemes" content="light"/);
+      assert.match(p.html, /color-scheme:\s*light only/);
+      assert.match(p.html, /linear-gradient\(#6F9C3E,#6F9C3E\)/);
+      assert.match(p.html, /linear-gradient\(#1D2657,#1D2657\)/);
+      assert.match(p.html, /gmail-blend-screen/);
+      assert.match(p.html, /u \+ \.body/);
     }
+  });
+
+  it('la de entrega es un solo bloque beige, con el botón dentro', () => {
+    const enlace = 'https://www.bykirco.com/navidad/abrir.html?t=ejemplo';
+    const p = plantillaEntrega({
+      seudonimo: 'Alex',
+      enlaceCarta: enlace,
+      bloqueSiAprobada: true
+    });
+    const beige = p.html.match(/<table\b[^>]*#F7F1E3/g) || [];
+    assert.equal(beige.length, 1);
+    const desdeSaludo = p.html.slice(p.html.indexOf('Hola, Alex:'));
+    const bloque = desdeSaludo.slice(0, desdeSaludo.indexOf('</table>'));
+    assert.match(bloque, /Ya es 25/);
+    assert.match(bloque, /Abrir mi carta/);
+    assert.match(bloque, /abrir\.html\?t=ejemplo/);
+    assert.match(bloque, /Ábrela cuando te apetezca/);
+    assert.match(bloque, /Kirco/);
+    assert.match(bloque, /Escribo para ti sin conocerte/);
+    assert.match(bloque, /linear-gradient\(#F7F1E3,#F7F1E3\)/);
+    assert.match(bloque, /linear-gradient\(#FFFA7D,#FFFA7D\)/);
+    assert.match(p.html, /Y la tuya también ha llegado/);
   });
 
   it('la de rechazo, la de entrega y la de la nota no llevan calendario ni cuenta atrás', () => {

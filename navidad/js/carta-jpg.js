@@ -185,36 +185,34 @@
     ctx.fillStyle = COLOR_PAPEL;
     ctx.fillRect(ix, iy, iw, ih);
 
+    var origen = iy + PAD_TOP;
+    var yRule = origen + 24;
     ctx.strokeStyle = COLOR_RAYA;
     ctx.lineWidth = 1;
-    var yLinea = iy;
-    while (yLinea <= iy + ih) {
+    while (yRule < iy + ih - 4) {
       ctx.beginPath();
-      ctx.moveTo(ix, yLinea + 33);
-      ctx.lineTo(ix + iw, yLinea + 33);
+      ctx.moveTo(ix, yRule);
+      ctx.lineTo(ix + iw, yRule);
       ctx.stroke();
-      yLinea += LH;
+      yRule += LH;
     }
 
     var xTexto = ix + PAD_X;
-    var y = iy + PAD_TOP;
+    var y = origen;
     ctx.fillStyle = COLOR_TINTA;
     ctx.textBaseline = 'alphabetic';
     ctx.font = SIZE_SALUDO + "px 'Indie Flower', cursive";
-    var baseline = y + 24;
-    ctx.fillText(saludo, xTexto, baseline);
+    ctx.fillText(saludo, xTexto, y + 22);
     y += LH;
 
     ctx.font = SIZE_CUERPO + "px 'Indie Flower', cursive";
     for (var i = 0; i < lineas.length; i++) {
-      baseline = y + 22;
-      ctx.fillText(lineas[i], xTexto, baseline);
+      ctx.fillText(lineas[i], xTexto, y + 22);
       y += LH;
     }
     y += LH;
-    baseline = y + 22;
     var firmaW = ctx.measureText(firmaTxt).width;
-    ctx.fillText(firmaTxt, ix + iw - PAD_X - firmaW, baseline);
+    ctx.fillText(firmaTxt, ix + iw - PAD_X - firmaW, y + 22);
 
     dibujarFlor(ctx, ix + iw - FLOR_RIGHT - FLOR_SIZE, iy + ih - FLOR_BOTTOM - FLOR_SIZE, FLOR_SIZE);
     ctx.restore();

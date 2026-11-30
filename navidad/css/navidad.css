@@ -93,7 +93,15 @@ a { color: inherit; }
 .chip-volver:hover { background: #fff; }
 
 .hoja-papel { background: var(--k-papel); border: 2px solid var(--k-verde); border-radius: 26px; color: var(--k-tinta); }
-.pautado { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 33px, rgba(46,43,37,.10) 33px, rgba(46,43,37,.10) 34px); }
+/* La raya cae en el px 24 de cada franja de 34: justo bajo la base de Indie Flower
+   (ascendente ~22 px con line-height 34). El origen es la caja del texto. */
+.pautado {
+  background-image: linear-gradient(to bottom, transparent 23px, rgba(46,43,37,.22) 23px, rgba(46,43,37,.22) 24px, transparent 24px);
+  background-size: 100% 34px;
+  background-repeat: repeat-y;
+  background-origin: content-box;
+  background-clip: content-box;
+}
 
 .correo-aereo { padding: 10px; border-radius: 20px; background: repeating-linear-gradient(-45deg, var(--k-verde-deep) 0 14px, var(--k-papel) 14px 24px, var(--k-naranja) 24px 38px, var(--k-papel) 38px 48px); }
 .correo-aereo > .papel { background: #fff; border-radius: 12px; color: var(--k-tinta); }
