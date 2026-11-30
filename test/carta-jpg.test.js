@@ -45,6 +45,9 @@ describe('abrir.html', () => {
     assert.doesNotMatch(html, /Su saludo y su nombre/i);
     assert.doesNotMatch(html, /hueco-saludo/);
     assert.match(html, /saludoCarta/);
+    assert.match(html, /data-k-pie/);
+    assert.match(html, /class="k-pie"/);
+    assert.doesNotMatch(html, /data-nieve="si"/);
   });
 
   it('Guardar mi carta genera un JPG y no llama a window.print', () => {
