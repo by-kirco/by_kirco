@@ -165,6 +165,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ kpis, cola, aprobadas: aprobadasRevisables.concat(reservasPendientes), reservaDisponibles, notas, ultimas, vacio: cola.length === 0 });
   } catch (e) {
     console.error('panel-datos.js', { name: e && e.name, message: e && e.message, code: e && e.code, details: e && e.details, hint: e && e.hint });
-    return res.status(500).json({ error: 'No hemos podido cargar los datos del panel.' });
+    return res.status(500).json({ error: 'No he podido cargar los datos del panel.' });
   }
 };

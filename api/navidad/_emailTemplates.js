@@ -85,7 +85,7 @@ u + .body .gmail-blend-difference { background:#000; mix-blend-mode:difference; 
     ${textoClaro(`<a href="https://www.bykirco.com" style="font-family:'Courier New',monospace;font-size:16px;color:#FFFFFF;text-decoration:none">www.bykirco.com</a>
     <p style="margin:10px 0 0;font-size:12px;color:#FFFFFF">
       Recibes este correo porque has escrito una carta en by_kirco.<br>
-      Cómo cuidamos tus datos: <a href="https://www.bykirco.com/navidad/legal.html" style="color:#FFFA7D">bykirco.com/navidad/legal.html</a>
+      Cómo cuido tus datos. <a href="https://www.bykirco.com/navidad/legal.html" style="color:#FFFA7D">Mira mi política aquí</a>
     </p>
     ${pieExtraHtml || ''}`)}
   </td></tr>
@@ -118,7 +118,7 @@ function plantillaAprobada({ seudonimo, ahora }) {
   const cuenta = textoCuentaAtras(ahora);
   const cuerpo = tarjeta(`
       <p style="margin:0 0 12px">Hola, ${nombre}:</p>
-      <p style="margin:0 0 12px">Ya hemos leído tu carta y está lista para salir. 🎉</p>
+      <p style="margin:0 0 12px">Ya he leído tu carta y está lista para salir. 🎉</p>
       <p style="margin:0 0 12px">La guardo hasta el 25 de diciembre. Esa noche, a las 00:00, le llegará a alguien que no conoces, firmada con tu seudónimo.</p>
       <p style="margin:0 0 12px">Esa misma noche te llega la tuya, a este correo.</p>
       <p style="margin:0 0 4px">Kirco</p>
@@ -128,18 +128,18 @@ function plantillaAprobada({ seudonimo, ahora }) {
     `<div align="center">${boton(CALENDAR_URL, 'Añadir al calendario')}</div>` +
     textoClaro(`<p style="margin:10px 0 0;text-align:center;font-size:13px;color:#FFFFFF"><a href="${ICS_URL}" style="color:#FFFA7D">Apple u Outlook (.ics)</a></p>`);
   return {
-    subject: `${seudonimo}, tu carta ya está en nuestro buzón navideño 🎉`,
+    subject: `${seudonimo}, tu carta ya está en mi buzón navideño 🎉`,
     html: envoltorio('Tu carta ya está<br>en el buzón', cuerpo)
   };
 }
 
 function plantillaRechazada({ seudonimo, motivo }) {
   const nombre = esc(seudonimo);
-  const porque = esc(motivo || 'Hay algo en ella que no encaja con lo que cuidamos aquí.');
+  const porque = esc(motivo || 'Hay algo en ella que no encaja con lo que cuido aquí.');
   const cuerpo = tarjeta(`
       <p style="margin:0 0 12px">Hola, ${nombre}:</p>
-      <p style="margin:0 0 12px">Hemos leído tu carta y esta vez no podemos enviarla. ${porque}</p>
-      <p style="margin:0 0 12px">Lamentablemente no podemos mandarte una carta el 25 de diciembre 😔: solo le llega a quien ha escrito una que cumple nuestras políticas.</p>
+      <p style="margin:0 0 12px">He leído tu carta y esta vez no puedo enviarla. ${porque}</p>
+      <p style="margin:0 0 12px">Lamentablemente no puedo mandarte una carta el 25 de diciembre 😔: solo le llega a quien ha escrito una que cumple mis políticas.</p>
       <p style="margin:0 0 12px">Si quieres recibir una, escribe otra antes del 23 de diciembre a las 23:59 y que esta sí las cumpla.</p>
       <p style="margin:0 0 12px">Gracias por sentarte a escribir.</p>
       <p style="margin:0 0 4px">Kirco</p>

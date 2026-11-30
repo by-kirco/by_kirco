@@ -173,6 +173,7 @@ describe('plantillas de correo', () => {
       assert.match(p.html, /linear-gradient\(#1D2657,#1D2657\)/);
       assert.match(p.html, /gmail-blend-screen/);
       assert.match(p.html, /u \+ \.body/);
+      assert.match(p.html, /Cómo cuido tus datos\. <a href="https:\/\/www\.bykirco\.com\/navidad\/legal\.html"[^>]*>Mira mi política aquí<\/a>/);
     }
   });
 

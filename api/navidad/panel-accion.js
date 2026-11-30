@@ -100,6 +100,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true, id: data.id, estado: data.estado, email: envio.ok, bloqueado });
   } catch (e) {
     console.error('panel-accion.js', { name: e && e.name, message: e && e.message, code: e && e.code, details: e && e.details, hint: e && e.hint });
-    return res.status(500).json({ error: 'No hemos podido guardar el cambio. Inténtalo de nuevo.' });
+    return res.status(500).json({ error: 'No he podido guardar el cambio. Inténtalo de nuevo.' });
   }
 };

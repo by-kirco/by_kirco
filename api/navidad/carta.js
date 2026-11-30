@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
         .maybeSingle();
       if (errBloqueo) throw errBloqueo;
       if (bloqueo) {
-        return res.status(403).json({ error: 'No podemos aceptar cartas desde este correo.' });
+        return res.status(403).json({ error: 'No puedo aceptar cartas desde este correo.' });
       }
     } catch (eBloqueo) {
       // correos_bloqueados es una tabla nueva: si este proyecto de Supabase todavía no la

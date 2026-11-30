@@ -107,6 +107,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true, id: actualizada.id });
   } catch (e) {
     console.error('panel-notas-accion.js', { name: e && e.name, message: e && e.message, code: e && e.code, details: e && e.details, hint: e && e.hint });
-    return res.status(500).json({ error: 'No hemos podido completar la acción. Inténtalo de nuevo.' });
+    return res.status(500).json({ error: 'No he podido completar la acción. Inténtalo de nuevo.' });
   }
 };
