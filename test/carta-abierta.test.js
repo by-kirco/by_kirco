@@ -83,4 +83,23 @@ describe('carta-abierta', { concurrency: 1 }, () => {
     assert.equal(res.body.firma, 'Luis');
     assert.ok(fake.tables.cartas[0].abierta_at);
   });
+
+  it('el saludo de la carta usa querido, querida u hola según el campo, con el seudónimo de quien recibe', async () => {
+    process.env.NAVIDAD_APERTURA_PRUEBAS = '2000-01-01T00:00:00.000Z';
+    const autor = { id: 'autor', seudonimo: 'Saly', texto: 'te escribo', estado: 'aprobada' };
+    for (const [saludo, esperado] of [
+      ['querido', 'Querido Luis:'],
+      ['querida', 'Querida Ana:'],
+      ['otro', 'Hola, lyra:']
+    ]) {
+      const nombre = esperado.split(' ').pop().replace(':', '');
+      const fake = createFakeSupabase({
+        cartas: [base({ seudonimo: nombre, saludo, recibe_carta_id: 'autor' }), autor],
+        notas: []
+      });
+      const res = await get(fake);
+      assert.equal(res.body.saludoCarta, esperado);
+      assert.equal(res.body.firma, 'Saly');
+    }
+  });
 });

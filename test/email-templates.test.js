@@ -1,0 +1,142 @@
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {
+  plantillaAprobada,
+  plantillaRechazada,
+  plantillaEntrega,
+  plantillaNotaReenviada,
+  textoCuentaAtras,
+  diasHastaEl25,
+  CALENDAR_URL,
+  ICS_URL
+} = require('../api/navidad/_emailTemplates');
+
+const GOOGLE = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Abre%20tu%20carta%20de%20by_kirco&dates=20261224T230000Z/20261224T233000Z';
+
+function tieneCalendario(html) {
+  return /calendar\.google\.com/.test(html) || /\.ics/.test(html);
+}
+
+describe('plantillas de correo', () => {
+  it('la de aprobación menciona el 25 y lleva Google Calendar e .ics, sin datos personales', () => {
+    const p = plantillaAprobada({ seudonimo: 'Alex', ahora: Date.parse('2026-11-30T11:00:00Z') });
+    assert.match(p.subject, /Alex/);
+    assert.match(p.html, /25 de diciembre/);
+    assert.match(p.html, /00:00/);
+    assert.match(p.html, /Añadir al calendario/);
+    assert.ok(p.html.includes(GOOGLE), 'falta el enlace de Google Calendar con el título y la hora en UTC');
+    assert.ok(p.html.includes(ICS_URL), 'falta el enlace al .ics alojado');
+    assert.match(p.html, /Apple u Outlook \(\.ics\)/);
+    assert.doesNotMatch(p.html, /Llega%20tu%20carta%20de%20un%20desconocido/);
+    const trozoCalendario = p.html.slice(
+      p.html.indexOf('calendar.google.com'),
+      p.html.indexOf('"', p.html.indexOf('calendar.google.com'))
+    );
+    assert.doesNotMatch(trozoCalendario, /Alex/i);
+    assert.doesNotMatch(trozoCalendario, /@/);
+  });
+
+  it('la URL de Google Calendar tiene dates en UTC, text y details codificados', () => {
+    const u = new URL(CALENDAR_URL);
+    assert.equal(u.origin + u.pathname, 'https://calendar.google.com/calendar/render');
+    assert.equal(u.searchParams.get('action'), 'TEMPLATE');
+    assert.equal(u.searchParams.get('text'), 'Abre tu carta de by_kirco');
+    assert.equal(u.searchParams.get('dates'), '20261224T230000Z/20261224T233000Z');
+    assert.equal(u.searchParams.get('details'), 'El 25 de diciembre, a las 00:00, abre tu correo. bykirco.com');
+    assert.match(CALENDAR_URL, /text=Abre%20tu%20carta%20de%20by_kirco/);
+    assert.match(CALENDAR_URL, /details=El%2025%20de%20diciembre%2C%20a%20las%2000%3A00%2C%20abre%20tu%20correo\.%20bykirco\.com/);
+    const p = plantillaAprobada({ seudonimo: 'Alex' });
+    assert.ok(p.html.includes(CALENDAR_URL));
+  });
+
+  it('el .ics es un VCALENDAR válido, en CRLF, con el evento del 25 a las 00:00 en Madrid', () => {
+    const raw = fs.readFileSync(path.join(__dirname, '../navidad/carta-by_kirco.ics'));
+    assert.ok(raw.includes(Buffer.from('\r\n')), 'el .ics tiene que usar CRLF');
+    const text = raw.toString('utf8');
+    assert.match(text, /^BEGIN:VCALENDAR\r\n/);
+    assert.match(text, /\r\nBEGIN:VEVENT\r\n/);
+    assert.match(text, /\r\nEND:VEVENT\r\n/);
+    assert.match(text, /\r\nEND:VCALENDAR\r\n?$/);
+    assert.match(text, /\r\nUID:carta-2026@bykirco.com\r\n/);
+    assert.match(text, /\r\nDTSTAMP:\d{8}T\d{6}Z\r\n/);
+    assert.match(text, /\r\nDTSTART:20261224T230000Z\r\n/);
+    assert.match(text, /\r\nDTEND:20261224T233000Z\r\n/);
+    assert.match(text, /\r\nSUMMARY:Abre tu carta de by_kirco\r\n/);
+    const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, '../vercel.json'), 'utf8'));
+    const icsHeaders = (vercel.headers || []).find((h) => h.source === '/navidad/carta-by_kirco.ics');
+    assert.ok(icsHeaders, 'falta la regla de headers en vercel.json');
+    const tipo = (icsHeaders.headers || []).find((h) => h.key === 'Content-Type');
+    assert.ok(tipo && tipo.value.startsWith('text/calendar'), tipo && tipo.value);
+  });
+
+  it('cuenta los días en hora de Madrid y usa un texto adecuado si faltan 1 o 0', () => {
+    // 30 nov 2026 12:00 Madrid = 11:00 UTC → 25 días
+    assert.equal(diasHastaEl25(Date.parse('2026-11-30T11:00:00Z')), 25);
+    assert.equal(textoCuentaAtras(Date.parse('2026-11-30T11:00:00Z')), 'Faltan 25 días para abrir tu carta');
+    // justo antes de medianoche del 30 todavía es el 30 en Madrid (23:30 Madrid = 22:30 UTC)
+    assert.equal(diasHastaEl25(Date.parse('2026-11-30T22:30:00Z')), 25);
+    // 24 dic 2026 10:00 Madrid = 09:00 UTC
+    assert.equal(diasHastaEl25(Date.parse('2026-12-24T09:00:00Z')), 1);
+    assert.equal(textoCuentaAtras(Date.parse('2026-12-24T09:00:00Z')), 'Falta 1 día para abrir tu carta');
+    // 25 dic 2026 00:00 Madrid = 24 dic 23:00 UTC
+    assert.equal(diasHastaEl25(Date.parse('2026-12-24T23:00:00Z')), 0);
+    assert.equal(textoCuentaAtras(Date.parse('2026-12-24T23:00:00Z')), 'Ya es 25 de diciembre');
+    // 26 dic
+    assert.equal(diasHastaEl25(Date.parse('2026-12-26T10:00:00+01:00')), 0);
+    assert.equal(textoCuentaAtras(Date.parse('2026-12-26T10:00:00+01:00')), 'Ya es 25 de diciembre');
+
+    const enNov = plantillaAprobada({ seudonimo: 'Alex', ahora: Date.parse('2026-11-30T11:00:00Z') });
+    assert.match(enNov.html, /Faltan 25 días para abrir tu carta/);
+    assert.match(enNov.html, /25 de diciembre · 00:00/);
+    const enVispera = plantillaAprobada({ seudonimo: 'Alex', ahora: Date.parse('2026-12-24T09:00:00Z') });
+    assert.match(enVispera.html, /Falta 1 día para abrir tu carta/);
+    const enEl25 = plantillaAprobada({ seudonimo: 'Alex', ahora: Date.parse('2026-12-24T23:00:00Z') });
+    assert.match(enEl25.html, /Ya es 25 de diciembre/);
+  });
+
+
+  it('el pie verde es lo último y el fondo del body no es azul', () => {
+    const plantillas = [
+      plantillaAprobada({ seudonimo: 'Alex' }),
+      plantillaRechazada({ seudonimo: 'Alex', motivo: 'Motivo de prueba.' }),
+      plantillaEntrega({
+        seudonimo: 'Alex',
+        enlaceCarta: 'https://www.bykirco.com/navidad/abrir.html?t=ejemplo',
+        bloqueSiAprobada: true
+      }),
+      plantillaNotaReenviada({
+        seudonimoAutor: 'Alex',
+        textoNota: 'Gracias.',
+        seudonimoFirma: 'Otra'
+      })
+    ];
+    for (const p of plantillas) {
+      assert.match(p.html, /<body[^>]*background(?:-color)?:#6F9C3E/);
+      assert.doesNotMatch(p.html, /<body[^>]*#1D2657/);
+      const ultimoVerde = p.html.lastIndexOf('#6F9C3E');
+      const ultimoAzul = p.html.lastIndexOf('#1D2657');
+      assert.ok(ultimoVerde > ultimoAzul, 'debajo del pie no puede quedar fondo azul');
+    }
+  });
+
+  it('la de rechazo, la de entrega y la de la nota no llevan calendario ni cuenta atrás', () => {
+    const rechazo = plantillaRechazada({ seudonimo: 'Alex', motivo: 'Motivo de prueba.' });
+    const entrega = plantillaEntrega({
+      seudonimo: 'Alex',
+      enlaceCarta: 'https://www.bykirco.com/navidad/abrir.html?t=ejemplo',
+      bloqueSiAprobada: true
+    });
+    const nota = plantillaNotaReenviada({
+      seudonimoAutor: 'Alex',
+      textoNota: 'Gracias.',
+      seudonimoFirma: 'Otra'
+    });
+    for (const p of [rechazo, entrega, nota]) {
+      assert.equal(tieneCalendario(p.html), false);
+      assert.doesNotMatch(p.html, /Añadir al calendario/);
+      assert.doesNotMatch(p.html, /Faltan \d+ días para abrir tu carta/);
+    }
+  });
+});
