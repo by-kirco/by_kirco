@@ -28,12 +28,29 @@ module.exports = async function handler(req, res) {
     // reserva hasta entonces, pero las cartas normales siguen funcionando).
     let d;
     {
-      const r = await supabase.from('cartas').select('id, seudonimo, saludo, estado, recibe_carta_id, recibe_reserva_id, abierta_at').eq('token', token).maybeSingle();
-      if (r.error && String(r.error.message || '').includes('recibe_reserva_id')) {
+      const r = await supabase.from('cartas').select('id, seudonimo, saludo, estado, recibe_carta_id, recibe_reserva_id, abierta_at, enviada_25_at').eq('token', token).maybeSingle();
+      if (r.error && String(r.error.message || '').includes('enviada_25_at')) {
+        console.error('carta-abierta.js: enviada_25_at no disponible', r.error.message);
+        const r2 = await supabase.from('cartas').select('id, seudonimo, saludo, estado, recibe_carta_id, recibe_reserva_id, abierta_at').eq('token', token).maybeSingle();
+        if (r2.error && String(r2.error.message || '').includes('recibe_reserva_id')) {
+          const r3 = await supabase.from('cartas').select('id, seudonimo, saludo, estado, recibe_carta_id, abierta_at').eq('token', token).maybeSingle();
+          if (r3.error) throw r3.error;
+          d = r3.data ? Object.assign({ recibe_reserva_id: null, enviada_25_at: null }, r3.data) : null;
+        } else {
+          if (r2.error) throw r2.error;
+          d = r2.data ? Object.assign({ enviada_25_at: null }, r2.data) : null;
+        }
+      } else if (r.error && String(r.error.message || '').includes('recibe_reserva_id')) {
         console.error('carta-abierta.js: recibe_reserva_id no disponible (¿falta aplicar schema.sql?)', r.error.message);
-        const r2 = await supabase.from('cartas').select('id, seudonimo, saludo, estado, recibe_carta_id, abierta_at').eq('token', token).maybeSingle();
-        if (r2.error) throw r2.error;
-        d = r2.data ? Object.assign({ recibe_reserva_id: null }, r2.data) : null;
+        const r2 = await supabase.from('cartas').select('id, seudonimo, saludo, estado, recibe_carta_id, abierta_at, enviada_25_at').eq('token', token).maybeSingle();
+        if (r2.error && String(r2.error.message || '').includes('enviada_25_at')) {
+          const r3 = await supabase.from('cartas').select('id, seudonimo, saludo, estado, recibe_carta_id, abierta_at').eq('token', token).maybeSingle();
+          if (r3.error) throw r3.error;
+          d = r3.data ? Object.assign({ recibe_reserva_id: null, enviada_25_at: null }, r3.data) : null;
+        } else {
+          if (r2.error) throw r2.error;
+          d = r2.data ? Object.assign({ recibe_reserva_id: null }, r2.data) : null;
+        }
       } else {
         if (r.error) throw r.error;
         d = r.data;
@@ -41,8 +58,8 @@ module.exports = async function handler(req, res) {
     }
     if (!d) return res.status(404).json({ estado: 'no_encontrada' });
 
-    /* Nada se abre antes del 25, tenga carta de un inscrito o de reserva. */
-    if (!ahoraEsDia25()) {
+    /* Antes del 25 solo se abre si el correo de entrega ya salió (enviada_25_at). */
+    if (!ahoraEsDia25() && !d.enviada_25_at) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ estado: 'antes', objetivo: new Date(objetivoEfectivo()).toISOString() });
     }

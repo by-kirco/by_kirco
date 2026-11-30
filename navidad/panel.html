@@ -102,8 +102,12 @@
         <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Añade una carta de reserva al buzón como si la hubiese escrito by.kirco@gmail.com (todos los avisos llegan a ese correo real, con un alias +). Entra en el reparto como una más: puede tocarle a alguien, y a su vez le llegará una carta de verdad — queda equilibrado.</p>
         <div id="p-kirco-relleno"></div>
         <hr style="width:100%;border:none;border-top:2px dashed var(--k-tinta-suave);margin:4px 0">
-        <button type="button" id="p-repartir" class="p-pill p-naranja">Repartir ahora</button>
-        <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Empareja las cartas aprobadas. Los correos de entrega, también los de las reservas ya asignadas, salen al pulsar Repartir a partir del 25/12 a las 00:00 (hora de Madrid).</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button type="button" id="p-repartir" class="p-pill p-naranja">Mandar cartas para el 25 (programadas)</button>
+          <button type="button" id="p-enviar-prueba" class="p-pill p-amarillo">Enviar ahora (prueba)</button>
+        </div>
+        <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Empareja las cartas aprobadas. Los correos de entrega, también los de las reservas ya asignadas, salen al pulsar «Mandar cartas para el 25» a partir del 25/12 a las 00:00 (hora de Madrid).</p>
+        <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">«Enviar ahora (prueba)» manda ya los correos de las cartas ya emparejadas. Es temporal.</p>
         <div id="p-reparto-aviso" style="display:none;flex-direction:column;gap:8px"></div>
       </aside>
     </div>
@@ -336,7 +340,7 @@
         var select = art.querySelector('.p-reserva-select');
         var reservaId = select ? select.value : '';
         if (!reservaId) { alert('Elige primero qué carta de reserva quieres mandarle.'); return; }
-        if (!confirm('Se asigna ahora, pero el correo no sale hasta que pulses Repartir a partir del 25/12 a las 00:00.')) return;
+        if (!confirm('Se asigna ahora, pero el correo no sale hasta que pulses «Mandar cartas para el 25» a partir del 25/12 a las 00:00.')) return;
         var id = art.getAttribute('data-id');
         art.querySelectorAll('button, select').forEach(function (x) { x.disabled = true; });
         api('panel-asignar-reserva', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, reservaId: reservaId }) })
@@ -461,28 +465,54 @@
     host.innerHTML = partes.join('');
   }
 
-  document.getElementById('p-repartir').addEventListener('click', function () {
-    if (!confirm('¿Repartir ahora? Se emparejan las cartas. Los correos se envían al pulsar Repartir a partir del 25/12 a las 00:00 (hora de Madrid).')) return;
-    var b = document.getElementById('p-repartir');
-    b.disabled = true;
-    api('panel-repartir', { method: 'POST' }).then(function (res) {
-      b.disabled = false;
+  function resumenReparto(body) {
+    var lineas = [
+      'Emparejadas: ' + (body.emparejadas || 0),
+      'Enviados: ' + (body.enviados || 0),
+      'Fallidos: ' + (body.fallidos || 0),
+      'Pendientes: ' + (body.enviosPendientes || 0),
+      'Sin destinatario: ' + nombresDe(body.cartasSinDestinatario),
+      'Sin carta: ' + nombresDe(body.sinCarta)
+    ];
+    if (body.errores && body.errores.length) lineas.push('Errores: ' + body.errores.join(' | '));
+    if (body.mensaje) lineas.push(body.mensaje);
+    return lineas.join('\n');
+  }
+
+  function botonesReparto(disabled) {
+    document.getElementById('p-repartir').disabled = disabled;
+    var prueba = document.getElementById('p-enviar-prueba');
+    if (prueba) prueba.disabled = disabled;
+  }
+
+  function pedirReparto(body) {
+    botonesReparto(true);
+    var opts = { method: 'POST' };
+    if (body) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(body);
+    }
+    api('panel-repartir', opts).then(function (res) {
+      botonesReparto(false);
       if (res.status === 200) {
-        var body = res.body || {};
-        pintarAvisoReparto(body);
-        alert([
-          'Emparejadas: ' + (body.emparejadas || 0),
-          'Enviados: ' + (body.enviados || 0),
-          'Fallidos: ' + (body.fallidos || 0),
-          'Pendientes: ' + (body.enviosPendientes || 0),
-          'Sin destinatario: ' + nombresDe(body.cartasSinDestinatario),
-          'Sin carta: ' + nombresDe(body.sinCarta)
-        ].concat(body.mensaje ? [body.mensaje] : []).join('\n'));
+        var data = res.body || {};
+        pintarAvisoReparto(data);
+        alert(resumenReparto(data));
         cargarDatos();
       } else {
         alert((res.body && res.body.error) || 'No se pudo repartir.');
       }
-    }).catch(function () { b.disabled = false; alert('No se pudo conectar. Inténtalo de nuevo.'); });
+    }).catch(function () { botonesReparto(false); alert('No se pudo conectar. Inténtalo de nuevo.'); });
+  }
+
+  document.getElementById('p-repartir').addEventListener('click', function () {
+    if (!confirm('¿Repartir ahora? Se emparejan las cartas. Los correos se envían al pulsar Repartir a partir del 25/12 a las 00:00 (hora de Madrid).')) return;
+    pedirReparto(null);
+  });
+
+  document.getElementById('p-enviar-prueba').addEventListener('click', function () {
+    if (!confirm('¿Enviar YA los correos de las cartas emparejadas? Solo para la prueba.')) return;
+    pedirReparto({ prueba: true });
   });
 
   api('panel-auth').then(function (res) { (res.status === 200 && res.body.authed) ? mostrarDashboard() : mostrarLogin(); }).catch(mostrarLogin);
