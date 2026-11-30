@@ -19,6 +19,22 @@ function tieneCalendario(html) {
   return /calendar\.google\.com/.test(html) || /\.ics/.test(html);
 }
 
+function cierraTablaAntesDe(html, apertura, marca) {
+  const re = /<\/?table\b[^>]*>/gi;
+  re.lastIndex = apertura;
+  let depth = 0;
+  let cierre = -1;
+  let m;
+  while ((m = re.exec(html))) {
+    depth += m[0][1] === '/' ? -1 : 1;
+    if (depth === 0) {
+      cierre = m.index;
+      break;
+    }
+  }
+  return cierre !== -1 && cierre < html.indexOf(marca);
+}
+
 describe('plantillas de correo', () => {
   it('la de aprobación menciona el 25 y lleva Google Calendar e .ics, sin datos personales', () => {
     const p = plantillaAprobada({ seudonimo: 'Alex', ahora: Date.parse('2026-11-30T11:00:00Z') });
@@ -97,7 +113,7 @@ describe('plantillas de correo', () => {
   });
 
 
-  it('el último bloque es el pie verde', () => {
+  it('el fondo exterior es verde, el último bloque es el pie y el azul va dentro', () => {
     const plantillas = [
       plantillaAprobada({ seudonimo: 'Alex' }),
       plantillaRechazada({ seudonimo: 'Alex', motivo: 'Motivo de prueba.' }),
@@ -113,15 +129,24 @@ describe('plantillas de correo', () => {
       })
     ];
     for (const p of plantillas) {
-      assert.match(p.html, /<body[^>]*background(?:-color)?:#1D2657/);
-      const bloques = [...p.html.matchAll(/<table\b[^>]*\bbgcolor="#([0-9A-Fa-f]{6})"/g)];
-      assert.ok(bloques.length >= 2);
-      assert.equal(bloques[bloques.length - 1][1].toUpperCase(), '6F9C3E');
-      const pie = p.html.slice(bloques[bloques.length - 1].index);
-      assert.match(pie, /www\.bykirco\.com/);
+      assert.match(p.html, /<body[^>]*bgcolor="#6F9C3E"/);
+      assert.match(p.html, /<body[^>]*background-color:#6F9C3E/);
+      const tablas = [...p.html.matchAll(/<table\b[^>]*\bbgcolor="#([0-9A-Fa-f]{6})"/g)];
+      assert.ok(tablas.length >= 3);
+      assert.equal(tablas[0][1].toUpperCase(), '6F9C3E');
+      assert.equal(tablas[tablas.length - 1][1].toUpperCase(), '6F9C3E');
+      const abreAzul = p.html.lastIndexOf('<table', p.html.indexOf('bgcolor="#1D2657"'));
+      const pieTexto = p.html.indexOf('>www.bykirco.com</a>');
+      assert.ok(abreAzul > tablas[0].index, 'el bloque azul va dentro de la tabla exterior verde');
+      assert.ok(pieTexto > abreAzul, 'el pie va después del bloque azul');
+      assert.ok(cierraTablaAntesDe(p.html, abreAzul, '>www.bykirco.com</a>'), 'el azul se cierra antes del pie');
+      const pie = p.html.slice(tablas[tablas.length - 1].index);
+      assert.match(pie, />www\.bykirco\.com<\/a>/);
+      assert.match(pie, /ola_email\.png/);
       assert.match(pie, /padding:20px 32px 28px/);
       assert.doesNotMatch(pie, /#1D2657/);
-      assert.doesNotMatch(pie, /min-height|height:\s*100%/);
+      assert.doesNotMatch(p.html.slice(pieTexto), /#1D2657/);
+      assert.doesNotMatch(p.html, /min-height|height:\s*100%/);
     }
   });
 

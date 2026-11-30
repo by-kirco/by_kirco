@@ -37,27 +37,32 @@ function esc(s) {
 }
 
 function envoltorio(tituloHtml, cuerpoInteriorHtml, pieExtraHtml) {
+  // Fondo exterior verde: en Gmail y Apple Mail el hueco bajo el contenido hereda
+  // body/bgcolor/tabla exterior. El azul es solo la tabla interior y se cierra
+  // antes de la ola, así no queda una franja #1D2657 debajo del pie.
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html,body{margin:0;padding:0;background-color:#1D2657;}</style>
+<style>html,body{margin:0;padding:0;background-color:#6F9C3E;}</style>
 </head>
-<body style="margin:0;padding:0;background-color:#1D2657;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1D2657" style="margin:0;padding:0;width:100%;background-color:#1D2657;">
-<tr><td align="center" valign="top" bgcolor="#1D2657" style="background-color:#1D2657;">
+<body bgcolor="#6F9C3E" style="margin:0;padding:0;background-color:#6F9C3E;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#6F9C3E" style="margin:0;padding:0;width:100%;background-color:#6F9C3E;">
+<tr><td align="center" valign="top" bgcolor="#6F9C3E" style="background-color:#6F9C3E;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1D2657" style="width:100%;background-color:#1D2657;">
-<tr><td align="center" bgcolor="#1D2657" style="background-color:#1D2657;">
+<tr><td align="center" valign="top" bgcolor="#1D2657" style="background-color:#1D2657;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:'Courier New',monospace;color:#FFFFFF">
   <tr><td bgcolor="#1D2657" style="background-color:#1D2657;background-image:url('${BASE}/email/nieve_email.gif');background-repeat:repeat-y;background-position:top center;padding:40px 32px 28px" align="center">
     <img src="${BASE}/img/logo_blanco.png" width="84" alt="by_kirco" style="display:block;width:84px;height:auto;margin:0 auto 22px;border:0">
     <h1 style="margin:0 0 24px;text-align:center;font-size:40px;line-height:1.2;color:#FFFFFF;font-family:'Courier New',monospace;font-weight:700">${tituloHtml}</h1>
     ${cuerpoInteriorHtml}
   </td></tr>
-  <tr><td bgcolor="#1D2657" style="background-color:#1D2657;font-size:0;line-height:0;"><img src="${BASE}/email/ola_email.png" width="600" height="30" alt="" style="display:block;width:100%;height:30px;border:0"></td></tr>
 </table>
 </td></tr>
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#6F9C3E" style="width:100%;background-color:#6F9C3E;">
-<tr><td align="center" bgcolor="#6F9C3E" style="background-color:#6F9C3E;">
+<tr><td align="center" valign="top" bgcolor="#6F9C3E" height="30" style="height:30px;background-color:#6F9C3E;font-size:0;line-height:0;mso-line-height-rule:exactly;">
+<img src="${BASE}/email/ola_email.png" width="600" height="30" alt="" style="display:block;width:600px;max-width:100%;height:30px;border:0;margin:0 auto;">
+</td></tr>
+<tr><td align="center" valign="top" bgcolor="#6F9C3E" style="background-color:#6F9C3E;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:'Courier New',monospace;color:#FFFFFF">
   <tr><td bgcolor="#6F9C3E" style="padding:20px 32px 28px;background-color:#6F9C3E;" align="center">
     <a href="https://www.bykirco.com" style="font-family:'Courier New',monospace;font-size:16px;color:#FFFFFF;text-decoration:none">www.bykirco.com</a>
