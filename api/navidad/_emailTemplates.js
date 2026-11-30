@@ -95,10 +95,14 @@ u + .body .gmail-blend-difference { background:#000; mix-blend-mode:difference; 
 }
 
 function tarjeta(innerHtml) {
-  const beige = fondo('#F7F1E3');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F7F1E3" style="${beige}border-radius:20px">
+  const beige = fondo('#F7F1E3') + 'border-radius:20px;';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F7F1E3" style="${beige}">
     <tr><td bgcolor="#F7F1E3" style="padding:26px 28px;color:#2E2B25;font-size:16px;line-height:1.6;font-family:'Courier New',monospace;${beige}">${innerHtml}</td></tr>
   </table>`;
+}
+
+function enlaceRespaldo(href) {
+  return textoClaro(`<p style="margin:10px 0 0;text-align:center;font-size:13px;line-height:1.45;color:#FFFFFF">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${href}" style="color:#FFFA7D">${esc(href)}</a></p>`);
 }
 
 function boton(href, texto) {
@@ -150,14 +154,11 @@ function plantillaEntrega({ seudonimo, enlaceCarta, bloqueSiAprobada }) {
   const cuerpo = tarjeta(`
       <p style="margin:0 0 12px">Hola, ${nombre}:</p>
       <p style="margin:0 0 12px">Ya es 25. Alguien que no conoces te ha escrito una carta, y la tienes aquí:</p>
-      <div align="center">${boton(enlaceCarta, 'Abrir mi carta')}
-        <p style="margin:10px 0 0;font-size:13px;color:#2E2B25;${fondo('#F7F1E3')}">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${enlaceCarta}" style="color:#1D2657;${fondo('#F7F1E3')}">${esc(enlaceCarta)}</a></p>
-      </div>
       <p style="margin:16px 0 12px">Ábrela cuando te apetezca, con calma.</p>
       ${extra}
       <p style="margin:0 0 4px">Kirco</p>
       <p style="margin:0;font-size:14px;color:#6b6557;${fondo('#F7F1E3')}">Escribo para ti sin conocerte.</p>
-    `);
+    `) + `<div align="center">${boton(enlaceCarta, 'Abrir mi carta')}</div>` + enlaceRespaldo(enlaceCarta);
   return {
     subject: `🎄 Feliz Navidad, ${seudonimo}. Alguien te ha escrito esto para ti 💌💚`,
     html: envoltorio('Alguien ha<br>pensado en ti', cuerpo)

@@ -158,7 +158,7 @@ describe('plantillas de correo', () => {
     }
   });
 
-  it('la de entrega es un solo bloque beige, con el botón dentro', () => {
+  it('la de entrega es un solo bloque beige y el botón queda fuera, sobre el azul', () => {
     const enlace = 'https://www.bykirco.com/navidad/abrir.html?t=ejemplo';
     const p = plantillaEntrega({
       seudonimo: 'Alex',
@@ -167,16 +167,24 @@ describe('plantillas de correo', () => {
     });
     const beige = p.html.match(/<table\b[^>]*#F7F1E3/g) || [];
     assert.equal(beige.length, 1);
+    assert.match(p.html, /border-radius:20px/);
     const desdeSaludo = p.html.slice(p.html.indexOf('Hola, Alex:'));
     const bloque = desdeSaludo.slice(0, desdeSaludo.indexOf('</table>'));
     assert.match(bloque, /Ya es 25/);
-    assert.match(bloque, /Abrir mi carta/);
-    assert.match(bloque, /abrir\.html\?t=ejemplo/);
     assert.match(bloque, /Ábrela cuando te apetezca/);
     assert.match(bloque, /Kirco/);
     assert.match(bloque, /Escribo para ti sin conocerte/);
     assert.match(bloque, /linear-gradient\(#F7F1E3,#F7F1E3\)/);
-    assert.match(bloque, /linear-gradient\(#FFFA7D,#FFFA7D\)/);
+    assert.doesNotMatch(bloque, /Abrir mi carta/);
+    assert.doesNotMatch(bloque, /Si el botón no funciona/);
+    const despues = p.html.slice(p.html.indexOf('</table>', p.html.indexOf('Hola, Alex:')));
+    assert.match(despues, /Abrir mi carta/);
+    assert.match(despues, /linear-gradient\(#FFFA7D,#FFFA7D\)/);
+    assert.ok(despues.indexOf('Si el botón no funciona') > despues.indexOf('Abrir mi carta'));
+    assert.match(despues, /gmail-blend-screen/);
+    assert.match(despues, /color:#FFFFFF/);
+    assert.match(despues, /color:#FFFA7D/);
+    assert.match(despues, /abrir\.html\?t=ejemplo/);
     assert.match(p.html, /Y la tuya también ha llegado/);
   });
 
