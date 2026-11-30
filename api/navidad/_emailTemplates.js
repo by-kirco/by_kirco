@@ -46,9 +46,12 @@ function textoClaro(html) {
   return `<div class="gmail-blend-screen"><div class="gmail-blend-difference">${html}</div></div>`;
 }
 
-function envoltorio(tituloHtml, cuerpoInteriorHtml, pieExtraHtml) {
-  // Fondo exterior verde, a todo el ancho: el azul es la tabla interior y acaba
-  // en recto. El pie verde sigue justo después, sin ola, para que no haya corte.
+function envoltorio(tituloHtml, cuerpoInteriorHtml, pieExtraHtml, fondoExterior) {
+  // El azul es la tabla interior y acaba en recto. El pie verde sigue justo
+  // después, sin ola. El fondo exterior es verde, salvo en el agradecimiento,
+  // que pide un beige claro detrás de todo el correo.
+  const exterior = fondoExterior || '#6F9C3E';
+  const capa = fondo(exterior);
   const verde = fondo('#6F9C3E');
   const azul = fondo('#1D2657');
   return `<!doctype html>
@@ -61,9 +64,9 @@ u + .body .gmail-blend-screen { background:#000; mix-blend-mode:screen; }
 u + .body .gmail-blend-difference { background:#000; mix-blend-mode:difference; }
 </style>
 </head>
-<body class="body" bgcolor="#6F9C3E" style="margin:0;padding:0;${verde}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#6F9C3E" style="margin:0;padding:0;width:100%;${verde}">
-<tr><td align="center" valign="top" bgcolor="#6F9C3E" style="${verde}">
+<body class="body" bgcolor="${exterior}" style="margin:0;padding:0;${capa}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${exterior}" style="margin:0;padding:0;width:100%;${capa}">
+<tr><td align="center" valign="top" bgcolor="${exterior}" style="${capa}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1D2657" style="width:100%;${azul}">
 <tr><td align="center" valign="top" bgcolor="#1D2657" style="${azul}">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:'Courier New',monospace;color:#FFFFFF">
@@ -169,20 +172,21 @@ function plantillaNotaReenviada({ seudonimoAutor, textoNota, seudonimoFirma }) {
   const nombre = esc(seudonimoAutor);
   const nota = esc(textoNota);
   const firma = esc(seudonimoFirma);
+  const tinta = `color:#2E2B25;${fondo('#F7F1E3')}`;
   const cuerpo = textoClaro(`<p style="margin:0 0 16px;text-align:center;color:#FFFFFF">Hola, ${nombre}: quien la recibió te ha dejado esto:</p>`) + `
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:repeating-linear-gradient(-45deg,#6F9C3E 0 12px,#F7F1E3 12px 20px,#FFAA4D 20px 32px,#F7F1E3 32px 40px);border-radius:20px">
-      <tr><td style="padding:10px">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F7F1E3" style="${fondo('#F7F1E3')}border-radius:12px">
-          <tr><td bgcolor="#F7F1E3" style="padding:24px 26px;font-family:Georgia,serif;font-size:20px;line-height:1.5;color:#2E2B25;${fondo('#F7F1E3')}">
-            <p style="margin:0">${nota}</p>
-            <p style="margin:8px 0 0;text-align:right">— ${firma}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F7F1E3" style="background-color:#F7F1E3;background-image:repeating-linear-gradient(-45deg,#6F9C3E 0 12px,#F7F1E3 12px 20px,#FFAA4D 20px 32px,#F7F1E3 32px 40px);border-radius:20px">
+      <tr><td bgcolor="#F7F1E3" style="padding:10px;background-color:#F7F1E3;background-image:repeating-linear-gradient(-45deg,#6F9C3E 0 12px,#F7F1E3 12px 20px,#FFAA4D 20px 32px,#F7F1E3 32px 40px);border-radius:20px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F7F1E3" style="${fondo('#F7F1E3')}border-radius:20px">
+          <tr><td bgcolor="#F7F1E3" style="padding:24px 26px;font-family:Georgia,serif;font-size:20px;line-height:1.5;${tinta}border-radius:20px">
+            <p style="margin:0;${tinta}">${nota}</p>
+            <p style="margin:8px 0 0;text-align:right;${tinta}">— ${firma}</p>
           </td></tr>
         </table>
       </td></tr>
     </table>`;
   return {
     subject: 'Alguien te da las gracias',
-    html: envoltorio('Tu carta<br>ha llegado bien', cuerpo)
+    html: envoltorio('Tu carta<br>ha llegado bien', cuerpo, '', '#F7F1E3')
   };
 }
 

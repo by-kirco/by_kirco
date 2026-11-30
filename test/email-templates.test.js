@@ -113,8 +113,8 @@ describe('plantillas de correo', () => {
   });
 
 
-  it('el fondo exterior es verde, el último bloque es el pie y el azul va dentro', () => {
-    const plantillas = [
+  function todasLasPlantillas() {
+    return [
       plantillaAprobada({ seudonimo: 'Alex' }),
       plantillaRechazada({ seudonimo: 'Alex', motivo: 'Motivo de prueba.' }),
       plantillaEntrega({
@@ -126,6 +126,28 @@ describe('plantillas de correo', () => {
         seudonimoAutor: 'Alex',
         textoNota: 'Gracias.',
         seudonimoFirma: 'Otra'
+      })
+    ];
+  }
+
+  it('todas las plantillas piden color-scheme light', () => {
+    for (const p of todasLasPlantillas()) {
+      assert.match(p.html, /<meta name="color-scheme" content="light only">/);
+      assert.match(p.html, /<meta name="supported-color-schemes" content="light">/);
+      assert.match(p.html, /color-scheme:\s*light only/);
+      assert.match(p.html, /u \+ \.body \.gmail-blend-screen \{ background:#000; mix-blend-mode:screen; \}/);
+      assert.match(p.html, /u \+ \.body \.gmail-blend-difference \{ background:#000; mix-blend-mode:difference; \}/);
+    }
+  });
+
+  it('el fondo exterior es verde, el último bloque es el pie y el azul va dentro', () => {
+    const plantillas = [
+      plantillaAprobada({ seudonimo: 'Alex' }),
+      plantillaRechazada({ seudonimo: 'Alex', motivo: 'Motivo de prueba.' }),
+      plantillaEntrega({
+        seudonimo: 'Alex',
+        enlaceCarta: 'https://www.bykirco.com/navidad/abrir.html?t=ejemplo',
+        bloqueSiAprobada: true
       })
     ];
     for (const p of plantillas) {
@@ -186,6 +208,30 @@ describe('plantillas de correo', () => {
     assert.match(despues, /color:#FFFA7D/);
     assert.match(despues, /abrir\.html\?t=ejemplo/);
     assert.match(p.html, /Y la tuya también ha llegado/);
+  });
+
+  it('el agradecimiento lleva fondo beige claro detrás y la nota protegida', () => {
+    const p = plantillaNotaReenviada({
+      seudonimoAutor: 'Alex',
+      textoNota: 'Gracias por la carta.',
+      seudonimoFirma: 'Otra'
+    });
+    assert.match(p.html, /<body[^>]*bgcolor="#F7F1E3"/);
+    assert.match(p.html, /<body[^>]*background-color:#F7F1E3/);
+    assert.match(p.html, /<body[^>]*linear-gradient\(#F7F1E3,#F7F1E3\)/);
+    const tablas = [...p.html.matchAll(/<table\b[^>]*\bbgcolor="#([0-9A-Fa-f]{6})"/g)];
+    assert.equal(tablas[0][1].toUpperCase(), 'F7F1E3');
+    const tagExterior = p.html.slice(tablas[0].index, p.html.indexOf('>', tablas[0].index));
+    assert.match(tagExterior, /background-color:#F7F1E3/);
+    assert.match(tagExterior, /linear-gradient\(#F7F1E3,#F7F1E3\)/);
+    assert.equal(tablas[tablas.length - 1][1].toUpperCase(), '6F9C3E');
+    assert.match(p.html, /border-radius:20px/);
+    assert.match(p.html, /Hola, Alex: quien la recibió te ha dejado esto:/);
+    assert.match(p.html, /Gracias por la carta\./);
+    assert.match(p.html, /— Otra/);
+    assert.match(p.html, /color:#2E2B25/);
+    assert.match(p.html, /linear-gradient\(#1D2657,#1D2657\)/);
+    assert.match(p.html, /gmail-blend-screen/);
   });
 
   it('la de rechazo, la de entrega y la de la nota no llevan calendario ni cuenta atrás', () => {
