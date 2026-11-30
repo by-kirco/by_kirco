@@ -48,9 +48,9 @@ function textoClaro(html) {
 
 function envoltorio(tituloHtml, cuerpoInteriorHtml, pieExtraHtml, fondoExterior) {
   // El azul es la tabla interior y acaba en recto. El pie verde sigue justo
-  // después, sin ola. El fondo exterior es verde, salvo en el agradecimiento,
-  // que pide un beige claro detrás de todo el correo.
-  const exterior = fondoExterior || '#6F9C3E';
+  // después, sin ola. El body y la tabla exterior son beige claro, para que
+  // el hueco del cliente no se vea azul ni negro.
+  const exterior = fondoExterior || '#F7F1E3';
   const capa = fondo(exterior);
   const verde = fondo('#6F9C3E');
   const azul = fondo('#1D2657');

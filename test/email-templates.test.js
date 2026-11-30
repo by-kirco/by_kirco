@@ -140,26 +140,22 @@ describe('plantillas de correo', () => {
     }
   });
 
-  it('el fondo exterior es verde, el último bloque es el pie y el azul va dentro', () => {
-    const plantillas = [
-      plantillaAprobada({ seudonimo: 'Alex' }),
-      plantillaRechazada({ seudonimo: 'Alex', motivo: 'Motivo de prueba.' }),
-      plantillaEntrega({
-        seudonimo: 'Alex',
-        enlaceCarta: 'https://www.bykirco.com/navidad/abrir.html?t=ejemplo',
-        bloqueSiAprobada: true
-      })
-    ];
-    for (const p of plantillas) {
-      assert.match(p.html, /<body[^>]*bgcolor="#6F9C3E"/);
-      assert.match(p.html, /<body[^>]*background-color:#6F9C3E/);
+  it('el fondo exterior es beige claro, el último bloque es el pie y el azul va dentro', () => {
+    for (const p of todasLasPlantillas()) {
+      assert.match(p.html, /<body[^>]*bgcolor="#F7F1E3"/);
+      assert.match(p.html, /<body[^>]*background-color:#F7F1E3/);
+      assert.match(p.html, /<body[^>]*linear-gradient\(#F7F1E3,#F7F1E3\)/);
+      assert.doesNotMatch(p.html, /<body[^>]*#6F9C3E/);
       const tablas = [...p.html.matchAll(/<table\b[^>]*\bbgcolor="#([0-9A-Fa-f]{6})"/g)];
       assert.ok(tablas.length >= 3);
-      assert.equal(tablas[0][1].toUpperCase(), '6F9C3E');
+      assert.equal(tablas[0][1].toUpperCase(), 'F7F1E3');
+      const tagExterior = p.html.slice(tablas[0].index, p.html.indexOf('>', tablas[0].index));
+      assert.match(tagExterior, /background-color:#F7F1E3/);
+      assert.match(tagExterior, /linear-gradient\(#F7F1E3,#F7F1E3\)/);
       assert.equal(tablas[tablas.length - 1][1].toUpperCase(), '6F9C3E');
       const abreAzul = p.html.lastIndexOf('<table', p.html.indexOf('bgcolor="#1D2657"'));
       const pieTexto = p.html.indexOf('>www.bykirco.com</a>');
-      assert.ok(abreAzul > tablas[0].index, 'el bloque azul va dentro de la tabla exterior verde');
+      assert.ok(abreAzul > tablas[0].index, 'el bloque azul va dentro de la tabla exterior beige');
       assert.ok(pieTexto > abreAzul, 'el pie va después del bloque azul');
       assert.ok(cierraTablaAntesDe(p.html, abreAzul, '>www.bykirco.com</a>'), 'el azul se cierra antes del pie');
       const pie = p.html.slice(tablas[tablas.length - 1].index);
@@ -187,7 +183,7 @@ describe('plantillas de correo', () => {
       enlaceCarta: enlace,
       bloqueSiAprobada: true
     });
-    const beige = p.html.match(/<table\b[^>]*#F7F1E3/g) || [];
+    const beige = (p.html.match(/<table\b[^>]*>/g) || []).filter((tag) => /#F7F1E3/.test(tag) && /border-radius:20px/.test(tag));
     assert.equal(beige.length, 1);
     assert.match(p.html, /border-radius:20px/);
     const desdeSaludo = p.html.slice(p.html.indexOf('Hola, Alex:'));
