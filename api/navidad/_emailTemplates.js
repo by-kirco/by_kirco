@@ -39,11 +39,11 @@ function esc(s) {
 function envoltorio(tituloHtml, cuerpoInteriorHtml, pieExtraHtml) {
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html,body{margin:0;padding:0;background-color:#6F9C3E;}</style>
+<style>html,body{margin:0;padding:0;background-color:#1D2657;}</style>
 </head>
-<body style="margin:0;padding:0;background-color:#6F9C3E;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#6F9C3E" style="margin:0;padding:0;width:100%;background-color:#6F9C3E;">
-<tr><td align="center" valign="top" bgcolor="#6F9C3E" style="background-color:#6F9C3E;">
+<body style="margin:0;padding:0;background-color:#1D2657;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1D2657" style="margin:0;padding:0;width:100%;background-color:#1D2657;">
+<tr><td align="center" valign="top" bgcolor="#1D2657" style="background-color:#1D2657;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1D2657" style="width:100%;background-color:#1D2657;">
 <tr><td align="center" bgcolor="#1D2657" style="background-color:#1D2657;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:'Courier New',monospace;color:#FFFFFF">

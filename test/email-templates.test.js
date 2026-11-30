@@ -97,7 +97,7 @@ describe('plantillas de correo', () => {
   });
 
 
-  it('el pie verde es lo último y el fondo del body no es azul', () => {
+  it('el último bloque es el pie verde', () => {
     const plantillas = [
       plantillaAprobada({ seudonimo: 'Alex' }),
       plantillaRechazada({ seudonimo: 'Alex', motivo: 'Motivo de prueba.' }),
@@ -113,11 +113,15 @@ describe('plantillas de correo', () => {
       })
     ];
     for (const p of plantillas) {
-      assert.match(p.html, /<body[^>]*background(?:-color)?:#6F9C3E/);
-      assert.doesNotMatch(p.html, /<body[^>]*#1D2657/);
-      const ultimoVerde = p.html.lastIndexOf('#6F9C3E');
-      const ultimoAzul = p.html.lastIndexOf('#1D2657');
-      assert.ok(ultimoVerde > ultimoAzul, 'debajo del pie no puede quedar fondo azul');
+      assert.match(p.html, /<body[^>]*background(?:-color)?:#1D2657/);
+      const bloques = [...p.html.matchAll(/<table\b[^>]*\bbgcolor="#([0-9A-Fa-f]{6})"/g)];
+      assert.ok(bloques.length >= 2);
+      assert.equal(bloques[bloques.length - 1][1].toUpperCase(), '6F9C3E');
+      const pie = p.html.slice(bloques[bloques.length - 1].index);
+      assert.match(pie, /www\.bykirco\.com/);
+      assert.match(pie, /padding:20px 32px 28px/);
+      assert.doesNotMatch(pie, /#1D2657/);
+      assert.doesNotMatch(pie, /min-height|height:\s*100%/);
     }
   });
 
