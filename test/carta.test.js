@@ -83,7 +83,29 @@ describe('carta.js', { concurrency: 1 }, () => {
       assert.equal(fake.tables.cartas.length, 1);
       assert.equal(fake.tables.cartas[0].saludo, esperado);
       assert.equal(fake.tables.cartas[0].seudonimo, 'Ana');
+      assert.equal(fake.tables.cartas[0].consiente_redes, false);
       assert.ok(llamadasSupabase() > 0);
+    }
+  });
+
+  it('consiente_redes es false por defecto y true solo si llega true estricto', async () => {
+    const casos = [
+      [{}, false],
+      [{ consiente_redes: false }, false],
+      [{ consiente_redes: 'true' }, false],
+      [{ consiente_redes: 1 }, false],
+      [{ consiente_redes: null }, false],
+      [{ consiente_redes: true }, true]
+    ];
+    for (const [extra, esperado] of casos) {
+      const fake = createFakeSupabase();
+      const res = await post(cuerpo(extra), fake);
+      assert.equal(res.statusCode, 201, JSON.stringify(res.body));
+      assert.equal(fake.tables.cartas.length, 1);
+      assert.equal(fake.tables.cartas[0].consiente_redes, esperado);
+      assert.equal(fake.tables.cartas[0].seudonimo, 'Ana');
+      assert.equal(fake.tables.cartas[0].estado, 'pendiente');
+      assert.equal(fake.tables.cartas[0].saludo, 'querido');
     }
   });
 });

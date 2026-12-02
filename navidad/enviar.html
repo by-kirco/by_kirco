@@ -231,7 +231,8 @@
       texto: (function () { try { return sessionStorage.getItem('kirco-texto') || ''; } catch (e) { return ''; } })(),
       destino_carta_id: (function () { try { return sessionStorage.getItem('kirco-destino-id') || null; } catch (e) { return null; } })() || null,
       correo: document.getElementById('correo').value.trim(),
-      acepto_18: true
+      acepto_18: true,
+      consiente_redes: (function () { try { return sessionStorage.getItem('kirco-consiente-redes') === '1'; } catch (e) { return false; } })()
     };
     return fetch('/api/navidad/carta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().then(function (d) { return { status: r.status, body: d }; }); });

@@ -124,7 +124,8 @@ module.exports = async function handler(req, res) {
         texto,
         destino_carta_id: destinoId || null,
         estado: 'pendiente',
-        acepto_18_privacidad_at: new Date().toISOString()
+        acepto_18_privacidad_at: new Date().toISOString(),
+        consiente_redes: body.consiente_redes === true
       })
       .select('id, token')
       .single();

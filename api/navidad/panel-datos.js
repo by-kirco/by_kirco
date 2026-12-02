@@ -27,13 +27,13 @@ module.exports = async function handler(req, res) {
     {
       const r = await supabase
         .from('cartas')
-        .select('id, seudonimo, correo, idea, texto, destino_carta_id, estado, recibe_carta_id, recibe_reserva_id, enviada_25_at, creada_at')
+        .select('id, seudonimo, correo, idea, texto, destino_carta_id, estado, recibe_carta_id, recibe_reserva_id, enviada_25_at, creada_at, consiente_redes')
         .order('creada_at', { ascending: true });
       if (r.error && String(r.error.message || '').includes('recibe_reserva_id')) {
         console.error('panel-datos.js: recibe_reserva_id no disponible (¿falta aplicar schema.sql?)', r.error.message);
         const r2 = await supabase
           .from('cartas')
-          .select('id, seudonimo, correo, idea, texto, destino_carta_id, estado, recibe_carta_id, creada_at')
+          .select('id, seudonimo, correo, idea, texto, destino_carta_id, estado, recibe_carta_id, creada_at, consiente_redes')
           .order('creada_at', { ascending: true });
         if (r2.error) throw r2.error;
         cartas = (r2.data || []).map((c) => Object.assign({ recibe_reserva_id: null, enviada_25_at: null }, c));
@@ -95,7 +95,8 @@ module.exports = async function handler(req, res) {
         fecha: fechaCorta(c.creada_at),
         texto: c.texto || '',
         tono: r.ok ? 'green' : 'yellow',
-        aviso: r.ok ? 'Sin avisos del filtro' : 'El filtro marcó algo: revisar con atención'
+        aviso: r.ok ? 'Sin avisos del filtro' : 'El filtro marcó algo: revisar con atención',
+        consiente_redes: c.consiente_redes === true
       };
     });
 
@@ -111,7 +112,8 @@ module.exports = async function handler(req, res) {
         esDeKirco: !!(c.correo && c.correo.indexOf('by.kirco+') === 0),
         recibe_reserva_id: reservaPendiente ? c.recibe_reserva_id : null,
         enviada_25_at: c.enviada_25_at || null,
-        reservaPendiente
+        reservaPendiente,
+        consiente_redes: c.consiente_redes === true
       };
     };
     const aprobadasRevisables = aprobadas

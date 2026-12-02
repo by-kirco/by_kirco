@@ -250,7 +250,7 @@
     host.innerHTML = cola.map(function (c) {
       return '<article class="p-carta" data-id="' + escapa(c.id) + '">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">' +
-        '<p class="etiqueta" style="margin:0;font-size:13px">' + escapa(c.nombre) + ' → ' + escapa(c.para) + ' · ' + escapa(c.fecha) + '</p>' +
+        '<p class="etiqueta" style="margin:0;font-size:13px">' + escapa(c.nombre) + ' → ' + escapa(c.para) + ' · ' + escapa(c.fecha) + (c.consiente_redes === true ? ' · <span style="color:var(--k-verde-deep)">Nombre en redes</span>' : '') + '</p>' +
         '<span class="p-badge ' + badgeClase(c.tono) + '">' + escapa(c.aviso) + '</span></div>' +
         textoEditableHtml(c.texto) +
         motivoBoxHtml() +
@@ -315,7 +315,7 @@
       }
       return '<article class="p-carta" data-id="' + escapa(c.id) + '">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">' +
-        '<p class="etiqueta" style="margin:0;font-size:13px">' + escapa(c.nombre) + (c.esDeKirco ? ' <span style="color:var(--k-naranja-deep)">· relleno de Kirco</span>' : '') + ' → ' + escapa(c.para) + ' · ' + escapa(c.fecha) + '</p>' +
+        '<p class="etiqueta" style="margin:0;font-size:13px">' + escapa(c.nombre) + (c.esDeKirco ? ' <span style="color:var(--k-naranja-deep)">· relleno de Kirco</span>' : '') + (c.consiente_redes === true ? ' <span style="color:var(--k-verde-deep)">· Nombre en redes</span>' : '') + ' → ' + escapa(c.para) + ' · ' + escapa(c.fecha) + '</p>' +
         (c.yaElegida ? '<span class="p-badge p-badge-orange">Ya elegida por ' + escapa(c.yaElegida) + '</span>' : '<span class="p-badge p-badge-green">En el buzón</span>') + '</div>' +
         textoEditableHtml(c.texto) +
         motivoBoxHtml() +

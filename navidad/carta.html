@@ -26,6 +26,15 @@
         <p style="margin:0;font-size:16px;color:#fff">Idea: <span id="p-tema"></span></p>
         <a href="/navidad/presentate.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:16px;color:var(--k-amarillo)">Cambiar</a>
       </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label for="nombre-carta" style="color:#fff">Tu nombre o seudónimo</label>
+        <input id="nombre-carta" class="campo" type="text" maxlength="40" readonly autocomplete="nickname" aria-describedby="consiente-ayuda" placeholder="Firmarás y te saludarán con él">
+        <p id="consiente-ayuda" style="margin:0;font-size:14px;color:#fff">Puede aparecer en las historias de by_kirco si marcas la casilla de abajo.</p>
+        <label for="consiente-redes" style="display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:6px 0;cursor:pointer;font-size:15px;color:#fff">
+          <input type="checkbox" id="consiente-redes" style="flex:0 0 24px;width:24px;height:24px;margin-top:2px;accent-color:var(--k-verde-deep)">
+          <span>Acepto que mi nombre o seudónimo (solo eso) aparezca en las historias y reels de by_kirco de esta acción.</span>
+        </label>
+      </div>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:16px">
@@ -88,6 +97,17 @@
 
   var firma = ''; try { firma = (sessionStorage.getItem('kirco-seudonimo') || '').trim(); } catch (e) {}
   document.getElementById('p-firma').textContent = firma || 'Lunes de lluvia';
+  var nombreCarta = document.getElementById('nombre-carta');
+  var casillaRedes = document.getElementById('consiente-redes');
+  if (nombreCarta) nombreCarta.value = firma;
+  function guardarCasillaRedes() {
+    try {
+      if (casillaRedes && casillaRedes.checked) sessionStorage.setItem('kirco-consiente-redes', '1');
+      else sessionStorage.removeItem('kirco-consiente-redes');
+    } catch (e) {}
+  }
+  try { if (casillaRedes) casillaRedes.checked = sessionStorage.getItem('kirco-consiente-redes') === '1'; } catch (e) {}
+  if (casillaRedes) casillaRedes.addEventListener('change', guardarCasillaRedes);
 
   function identidadOk() {
     var seud = '', sal = '';
