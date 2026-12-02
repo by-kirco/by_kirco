@@ -1,16 +1,51 @@
 /* by_kirco · Navidad — música de fondo en bucle.
    Se activa con la primera interacción (el navegador bloquea el autoplay con sonido).
-   Volumen máximo 10 %. Si la persona silencia, se recuerda en localStorage. */
+   Volumen inicial 0.5, slider de 0 a 1. Si la persona silencia, se recuerda en localStorage. */
 (function () {
   var SRC = '/navidad/assets/bucle_lofi_navidad.mp3';
-  var MAX = 0.1;
+  var MAX = 1;
+  var INICIAL = 0.5;
   var KEY = 'kirco-navidad-musica-silenciada';
+  var KEY_VOL = 'kirco-navidad-musica-volumen';
+  var KEY_VOL_V = 'kirco-navidad-musica-volumen-v';
   var eventos = ['pointerdown', 'click', 'keydown', 'touchstart'];
 
   var silenciada = false;
   try { silenciada = localStorage.getItem(KEY) === '1'; } catch (e) {}
 
-  var volumen = MAX;
+  function tope(v) {
+    v = Number(v);
+    if (isNaN(v)) return INICIAL;
+    if (v < 0) return 0;
+    if (v > MAX) return MAX;
+    return v;
+  }
+
+  /* El tope antiguo era 0.1. Si ese valor quedó guardado, era el máximo de entonces,
+     no una elección de quedarse bajito. En la escala nueva solo se respeta un 0.1
+     marcado con la versión actual. */
+  function leerVolumen() {
+    var guardado = null;
+    var escalaNueva = false;
+    try {
+      guardado = localStorage.getItem(KEY_VOL);
+      escalaNueva = localStorage.getItem(KEY_VOL_V) === '1';
+    } catch (e) { return INICIAL; }
+    if (guardado == null || guardado === '') return INICIAL;
+    var n = Number(guardado);
+    if (isNaN(n)) return INICIAL;
+    if (!escalaNueva && n === 0.1) return INICIAL;
+    return tope(n);
+  }
+
+  function guardarVolumen(v) {
+    try {
+      localStorage.setItem(KEY_VOL, String(v));
+      localStorage.setItem(KEY_VOL_V, '1');
+    } catch (e) {}
+  }
+
+  var volumen = leerVolumen();
   var iniciado = false;
   var audio = document.createElement('audio');
   audio.src = SRC;
@@ -18,7 +53,7 @@
   audio.preload = 'metadata';
   audio.setAttribute('playsinline', '');
   audio.setAttribute('webkit-playsinline', '');
-  audio.volume = MAX;
+  audio.volume = volumen;
 
   var caja = document.createElement('div');
   caja.className = 'k-musica';
@@ -45,23 +80,15 @@
   var slider = document.createElement('input');
   slider.type = 'range';
   slider.min = '0';
-  slider.max = String(MAX);
+  slider.max = '1';
   slider.step = '0.01';
-  slider.value = String(MAX);
+  slider.value = String(volumen);
   slider.setAttribute('aria-label', 'Volumen de la música');
   etiquetaVol.appendChild(oculto);
   etiquetaVol.appendChild(slider);
 
   caja.appendChild(boton);
   caja.appendChild(etiquetaVol);
-
-  function tope(v) {
-    v = Number(v);
-    if (isNaN(v)) return MAX;
-    if (v < 0) return 0;
-    if (v > MAX) return MAX;
-    return v;
-  }
 
   function guardarSilencio(on) {
     silenciada = !!on;
@@ -127,8 +154,8 @@
     if (silenciada) {
       guardarSilencio(false);
       if (audio.volume === 0) {
-        volumen = MAX;
-        audio.volume = MAX;
+        volumen = INICIAL;
+        audio.volume = INICIAL;
       }
       if (!iniciado) {
         iniciado = true;
@@ -146,6 +173,7 @@
   slider.addEventListener('input', function () {
     volumen = tope(slider.value);
     audio.volume = volumen;
+    guardarVolumen(volumen);
     if (volumen === 0) {
       audio.pause();
       guardarSilencio(true);

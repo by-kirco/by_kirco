@@ -133,6 +133,12 @@ K.pintarPie = function () {
       '<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:4px">' +
         '<nav aria-label="Enlaces legales"><a href="/navidad/legal.html" style="display:inline-flex;align-items:center;min-height:44px">Política de privacidad</a></nav>' +
         '<p class="etiqueta" style="margin:0;font-size:13px;color:#fff">by_kirco · Escribo para ti sin conocerte</p>' +
+        '<nav class="k-pie-redes" aria-label="Redes de by_kirco">' +
+          '<a class="k-pie-red" href="https://www.instagram.com/by_kirco/" target="_blank" rel="noopener" aria-label="by_kirco en Instagram"><img src="/navidad/assets/redes/instagram.svg" alt=""></a>' +
+          '<a class="k-pie-red" href="https://www.tiktok.com/@by_kirco" target="_blank" rel="noopener" aria-label="by_kirco en TikTok"><img src="/navidad/assets/redes/tiktok.svg" alt=""></a>' +
+          /* X: el repo no tiene perfil (los pies usan href="#"). El icono se ve; no enlaza hasta tener URL. */
+          '<span class="k-pie-red k-pie-red-sin-enlace" role="img" aria-label="by_kirco en X"><img src="/navidad/assets/redes/x.svg" alt=""></span>' +
+        '</nav>' +
       '</div>' +
       '<a href="/navidad/panel.html" aria-label="by_kirco" style="display:block;margin-left:auto"><img src="/navidad/assets/svg/logo_bk-neg2c_naranja.svg" alt="by_kirco"></a>' +
     '</div></footer>';
