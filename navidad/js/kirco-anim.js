@@ -138,3 +138,12 @@ K.pintarPie = function () {
     '</div></footer>';
 };
 document.addEventListener('DOMContentLoaded', K.pintarPie);
+
+
+/* Música de fondo de la campaña de Navidad (se activa con la primera interacción). */
+(function () {
+  var s = document.createElement('script');
+  s.src = '/navidad/js/musica.js';
+  s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
