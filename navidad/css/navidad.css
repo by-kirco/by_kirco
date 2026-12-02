@@ -175,19 +175,17 @@ input:focus, textarea:focus { border-color: var(--k-tinta); box-shadow: 0 0 0 6p
 .k-pie a { color: var(--k-amarillo); text-decoration: underline; text-underline-offset: 3px; }
 .k-pie a:hover { color: #fff; }
 .k-pie img { height: 56px; width: auto; display: block; margin-left: auto; }
-.k-pie-redes { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.k-pie-redes { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .k-pie .k-pie-red {
   color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 48px; height: 48px; border-radius: 999px; background: transparent;
+  width: 76px; height: 76px; border-radius: 999px; background: transparent;
 }
 .k-pie a.k-pie-red:hover { color: #fff; background: transparent; }
 .k-pie .k-pie-red img {
-  width: 40px; height: 40px; margin: 0; display: block;
+  width: 72px; height: 72px; margin: 0; display: block;
   /* El SVG oficial es naranja #ffaa4d: sobre el verde del pie no se lee. Pasa a blanco, el color del texto. */
   filter: brightness(0) invert(1);
 }
-.k-pie-red-sin-enlace { cursor: default; }
-
 .k-visually-hidden { position: absolute; left: -9999px; }
 
 /* --- música de fondo --- */
@@ -240,6 +238,9 @@ input:focus, textarea:focus { border-color: var(--k-tinta); box-shadow: 0 0 0 6p
 @media (max-width: 700px) {
   .k-main { padding-bottom: 96px; }
   .k-pie { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .k-pie-redes { gap: 8px; }
+  .k-pie .k-pie-red { width: 64px; height: 64px; }
+  .k-pie .k-pie-red img { width: 64px; height: 64px; }
   .k-musica-vol { display: none !important; }
 }
 @media print {
