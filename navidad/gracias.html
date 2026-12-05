@@ -29,8 +29,11 @@
   .k-cielo { position: relative; background: var(--k-cielo); color: #fff; overflow: hidden; }
   .k-escena { position: relative; z-index: 1; width: 100%; max-width: 420px; aspect-ratio: 1/1; margin: -8px auto 0; }
   .k-escena img { position: absolute; }
-  .k-mano { right: -60%; bottom: 8%; width: 46%; transition: none; }
-  .k-buzon { left: 50%; bottom: 0; width: 54%; transform: translateX(-50%); }
+  /* La mano queda en la postura final: el centro del sobre (75,110 en el viewBox 420×170)
+     coincide con el centro de la ranura (200,164 en el viewBox 400×520).
+     El ancho del buzón es el 54 % de la escena y el de la mano el 46 %. */
+  .k-mano { left: 41.79%; top: 39.89%; width: 46%; aspect-ratio: 420 / 170; z-index: 2; transition: none; }
+  .k-buzon { left: 50%; bottom: 0; width: 54%; aspect-ratio: 400 / 520; transform: translateX(-50%); z-index: 1; }
   .k-final { background: #fff; padding: 4px 24px 40px; text-align: center; }
   .k-despues { margin: 28px auto 0; max-width: 36ch; padding-top: 24px; border-top: 1px solid rgba(46,43,37,.14); display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .k-despues p { margin: 0; }
@@ -162,12 +165,43 @@
     K.revela(document.getElementById('k-final'));
     if (g && !K.rm()) {
       var mano = document.querySelector('.k-mano');
-      g.set(mano, { x: 0, opacity: 0 });
-      g.timeline()
-        .to(mano, { opacity: 1, duration: .2 })
-        .to(mano, { x: '-46%', duration: 1, ease: 'power2.out' }, '+=.3')
-        .to(mano, { y: 24, duration: .3, ease: 'power1.inOut' })
-        .to(mano, { opacity: 0, duration: .4, ease: 'power2.in' }, '+=.2');
+      var buzon = document.querySelector('.k-buzon');
+      var escena = document.getElementById('k-escena');
+      var CARTA_X = 75 / 420, CARTA_Y = 110 / 170;
+      var RANURA_X = 200 / 400, RANURA_Y = 164 / 520;
+      var tl = null;
+      function medida() {
+        g.set(mano, { x: 0, y: 0 });
+        var M = mano.getBoundingClientRect();
+        var B = buzon.getBoundingClientRect();
+        var E = escena.getBoundingClientRect();
+        var cartaX = M.left + M.width * CARTA_X;
+        var cartaY = M.top + M.height * CARTA_Y;
+        var slotX = B.left + B.width * RANURA_X;
+        var slotY = B.top + B.height * RANURA_Y;
+        var x = slotX - cartaX;
+        var y = slotY - cartaY;
+        return { x: x, y: y, desdeX: (E.right - M.left) + x, empuje: B.height * (14 / 520) };
+      }
+      function armar(progreso) {
+        if (tl) { tl.kill(); tl = null; }
+        var m = medida();
+        g.set(mano, { x: m.desdeX, y: m.y, opacity: 0 });
+        tl = g.timeline();
+        tl.to(mano, { opacity: 1, duration: .2 })
+          .to(mano, { x: m.x, duration: 1, ease: 'power2.out' }, '+=.3')
+          .to(mano, { y: m.y + m.empuje, duration: .3, ease: 'power1.inOut' })
+          .to(mano, { opacity: 0, duration: .4, ease: 'power2.in' }, '+=.2');
+        if (progreso) tl.progress(progreso);
+      }
+      armar(0);
+      var espera = 0;
+      window.addEventListener('resize', function () {
+        if (!tl || tl.progress() >= 1) { g.set(mano, { x: 0, y: 0 }); return; }
+        var p = tl.progress();
+        clearTimeout(espera);
+        espera = setTimeout(function () { armar(p); }, 60);
+      });
     }
   });
 })();
