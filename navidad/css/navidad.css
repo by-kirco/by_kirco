@@ -188,64 +188,45 @@ input:focus, textarea:focus { border-color: var(--k-tinta); box-shadow: 0 0 0 6p
 }
 .k-visually-hidden { position: absolute; left: -9999px; }
 
-/* --- música de fondo --- */
+/* --- música de fondo: botón fijo, esquina inferior, sin tapar el envío --- */
 .k-musica {
   position: fixed;
   z-index: 40;
   right: 12px;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px 4px 4px;
-  border-radius: 999px;
-  background: var(--k-papel);
-  border: 2px solid var(--k-tinta);
-  box-shadow: 0 2px 0 rgba(46,43,37,.18);
-  color: var(--k-tinta);
   pointer-events: auto;
 }
 .k-musica-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: inherit;
+  background: var(--k-papel);
+  border: 2px solid var(--k-tinta);
+  box-shadow: 0 2px 0 rgba(46,43,37,.18);
+  color: var(--k-tinta);
   cursor: pointer;
+  transition: background .15s;
 }
 .k-musica-btn svg { width: 22px; height: 22px; display: block; }
-.k-musica-btn:hover { background: rgba(46,43,37,.08); }
-.k-musica-vol {
-  display: none;
-  align-items: center;
-  width: 72px;
-  margin: 0 6px 0 0;
-}
-.k-musica:hover .k-musica-vol,
-.k-musica:focus-within .k-musica-vol { display: flex; }
-.k-musica-vol input[type="range"] {
-  width: 100%;
-  height: 4px;
-  margin: 0;
-  accent-color: var(--k-verde-deep);
-  cursor: pointer;
-}
+.k-musica-btn:hover { background: #fff; }
+#b-enviar { width: 100%; }
 @media (max-width: 700px) {
+  /* El botón de música vive en la esquina: el de enviar no llega hasta ahí. */
+  #b-enviar { width: calc(100% - 52px); align-self: flex-start; }
   .k-main { padding-bottom: 96px; }
   .k-pie { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   .k-pie-redes { gap: 8px; }
   .k-pie .k-pie-red { width: 64px; height: 64px; }
   .k-pie .k-pie-red img { width: 64px; height: 64px; }
-  .k-musica-vol { display: none !important; }
 }
 @media print {
   .k-musica { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-musica { transition: none; }
+  .k-musica-btn { transition: none; }
 }
