@@ -27,6 +27,10 @@ module.exports = async function handler(req, res) {
     return res.status(422).json({ error: 'Hay algo en tu nota que no puede ir (insultos, amenazas, discriminación, contenido sexual, enlaces o datos de contacto). Revísala y vuelve a intentarlo.' });
   }
 
+  if (process.env.VERCEL_ENV === 'preview') {
+    return res.status(201).json({ ok: true, demo: true });
+  }
+
   let stage = 'init';
   try {
     stage = 'getSupabase';
