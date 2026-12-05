@@ -27,20 +27,32 @@
 <body class="k-raiz" style="background:var(--k-verde-deep)">
 <style>
   .k-cielo { position: relative; background: var(--k-cielo); color: #fff; overflow: hidden; }
-  .k-escena { position: relative; z-index: 1; width: 100%; max-width: 420px; aspect-ratio: 1/1; margin: -8px auto 0; }
-  .k-escena img { position: absolute; }
-  /* El buzón mide el 54 % de la escena. La mano y el sobre comparten el viewBox 420×170
-     (el sobre ocupa x 0–150, y 60–160) y el 46 % de ancho, para que encajen al superponerse. */
-  .k-buzon { left: 50%; bottom: 0; width: 54%; aspect-ratio: 400 / 520; transform: translateX(-50%); z-index: 1; }
-  .k-carta, .k-mano { left: 41.79%; top: 39.89%; width: 46%; aspect-ratio: 420 / 170; transition: none; }
-  .k-carta { z-index: 2; }
-  .k-solapa-vista {
-    position: absolute; z-index: 3; left: 50%; bottom: 0; width: 54%; aspect-ratio: 400 / 520;
-    transform: translateX(-50%); perspective: 420px; pointer-events: none;
+  .k-escena { position: relative; z-index: 1; width: 100%; max-width: 480px; aspect-ratio: 1/1; margin: -8px auto 0; }
+  .k-buzon-caja {
+    position: absolute; z-index: 1; left: 50%; bottom: 0; width: 66%;
+    aspect-ratio: 400 / 520; transform: translateX(-50%);
   }
-  /* Bisagra horizontal en el borde inferior de la tapa (y 178 de 520). */
-  .k-solapa { inset: 0; width: 100%; height: 100%; transform-origin: 50% 34.23% !important; }
-  .k-mano { z-index: 4; }
+  .k-buzon { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* La tapa ocupa su propio recuadro (x 59–316, y 120–178 del buzón). Bisagra en el extremo izquierdo. */
+  .k-solapa-vista {
+    position: absolute; z-index: 4; pointer-events: none;
+    transform-origin: 0% 100%;
+  }
+  .k-solapa {
+    position: absolute; width: 155.9%; height: 898%; left: -23.18%; top: -207.6%;
+    max-width: none;
+  }
+  .k-mascara {
+    position: absolute; z-index: 3; left: 0; top: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .k-carta-mover { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .k-carta-giro { position: absolute; width: 112px; height: 75px; left: -56px; top: -38px; transform: rotate(36deg); transform-origin: 50% 80%; }
+  .k-carta { position: absolute; width: 280%; height: 170%; left: 0; top: -60%; max-width: none; }
+  .k-mano { position: absolute; left: 0; top: 0; width: 46%; aspect-ratio: 420 / 170; z-index: 5; }
+  @media (max-width: 700px) {
+    .k-carta-giro { width: 104px; height: 70px; left: -52px; top: -35px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .k-mano, .k-carta { visibility: hidden; }
   }
@@ -67,9 +79,15 @@
     <p class="linea" style="position:relative;z-index:2;margin:8px auto 0;padding:0 24px;text-align:center;font-family:var(--font-mono);font-size:24px;color:#fff;overflow-wrap:anywhere"><span id="p-nombre">Hola,</span></p>
     <h1 class="daruma" style="position:relative;z-index:2;margin:4px auto 0;padding:0 24px;max-width:560px;text-align:center;font-size:clamp(48px,10vw,80px);line-height:1.02;color:#fff"><span class="linea"><span>Gracias</span></span><span class="linea"><span>por escribir</span></span></h1>
     <div class="k-escena" aria-hidden="true" id="k-escena">
-      <img class="k-buzon" src="/navidad/assets/svg/buzon_cuerpo.svg" alt="">
-      <img class="k-carta" src="/navidad/assets/svg/sobre.svg" alt="">
+      <div class="k-buzon-caja" id="k-buzon-caja">
+        <img class="k-buzon" src="/navidad/assets/svg/buzon_cuerpo.svg" alt="">
+      </div>
       <div class="k-solapa-vista"><img class="k-solapa" src="/navidad/assets/svg/buzon_solapa.svg" alt=""></div>
+      <div class="k-mascara" id="k-mascara">
+        <div class="k-carta-mover" id="k-carta-mover">
+          <div class="k-carta-giro"><img class="k-carta" src="/navidad/assets/svg/sobre.svg" alt=""></div>
+        </div>
+      </div>
       <img class="k-mano" src="/navidad/assets/svg/mano_vacia.svg" alt="">
     </div>
   </section>
@@ -176,71 +194,83 @@
     K.entrada(document.querySelector('.k-cielo'));
     K.revela(document.getElementById('k-final'));
     var mano = document.querySelector('.k-mano');
-    var carta = document.querySelector('.k-carta');
-    var solapa = document.querySelector('.k-solapa');
+    var mover = document.getElementById('k-carta-mover');
+    var giro = document.querySelector('.k-carta-giro');
+    var solapaVista = document.querySelector('.k-solapa-vista');
+    var mascara = document.getElementById('k-mascara');
     var buzon = document.querySelector('.k-buzon');
     var escena = document.getElementById('k-escena');
-    if (!g || K.rm() || !mano || !carta || !solapa) {
+    if (!g || K.rm() || !mano || !mover || !solapaVista) {
       if (mano) mano.style.visibility = 'hidden';
-      if (carta) carta.style.visibility = 'hidden';
+      if (mover) mover.style.visibility = 'hidden';
       return;
     }
-    var SOBRE_X = 75 / 420, SOBRE_BASE = 160 / 170, SOBRE_TOPE = 60 / 170;
-    var BOCA = 150 / 520, RANURA_X = 200 / 400;
+    /* Boca de la ranura oscura (y 136 de 520) y su centro horizontal. */
+    var BOCA = 146 / 520, RANURA_X = 200 / 400;
+    var PINZA_X = 178 / 420, PINZA_Y = 58 / 170;
     var tl = null;
-    function medida() {
-      g.set([mano, carta], { x: 0, y: 0 });
-      carta.style.clipPath = 'none';
-      var C = carta.getBoundingClientRect();
-      var M = mano.getBoundingClientRect();
-      var B = buzon.getBoundingClientRect();
-      var E = escena.getBoundingClientRect();
-      var boca = B.top + B.height * BOCA;
-      var base = C.top + C.height * SOBRE_BASE;
-      var tope = C.top + C.height * SOBRE_TOPE;
-      var x = (B.left + B.width * RANURA_X) - (C.left + C.width * SOBRE_X);
-      var y = boca - base;
-      return {
-        x: x,
-        y: y,
-        yDentro: (boca + 4) - tope,
-        desdeX: (E.right - M.left) + x,
-        salidaX: (E.right - M.left) + M.width + x
-      };
+    function colocarTapa(B, E) {
+      solapaVista.style.left = (B.left - E.left + B.width * (59.47 / 400)) + 'px';
+      solapaVista.style.top = (B.top - E.top + B.height * (120.15 / 520)) + 'px';
+      solapaVista.style.width = (B.width * (256.53 / 400)) + 'px';
+      solapaVista.style.height = (B.height * (57.85 / 520)) + 'px';
     }
-    function recortar(yTope) {
-      var yNow = Number(g.getProperty(carta, 'y')) || 0;
-      if (yNow <= yTope + 0.5) { carta.style.clipPath = 'none'; return; }
-      var r = carta.getBoundingClientRect();
+    function bocaDe(B, E) {
+      return { y: B.top + B.height * BOCA, x: B.left + B.width * RANURA_X, corte: E.bottom - (B.top + B.height * BOCA) };
+    }
+    function ponerCorte(corte) {
+      mascara.style.clipPath = 'inset(0 -70% ' + Math.max(0, corte) + 'px -70%)';
+    }
+    function medida() {
+      g.set([mover, mano], { x: 0, y: 0 });
+      g.set(solapaVista, { rotation: 0, transformOrigin: '0% 100%' });
+      mascara.style.clipPath = 'none';
+      var E = escena.getBoundingClientRect();
       var B = buzon.getBoundingClientRect();
-      var pasa = r.bottom - (B.top + B.height * BOCA);
-      if (pasa <= 0 || !r.height) { carta.style.clipPath = 'none'; return; }
-      var frac = Math.min(1, pasa / r.height);
-      carta.style.clipPath = 'inset(0 0 ' + (frac * 100) + '% 0)';
-      if (frac > 0.98) carta.style.visibility = 'hidden';
+      colocarTapa(B, E);
+      var G = giro.getBoundingClientRect();
+      var H = mano.getBoundingClientRect();
+      var boca = bocaDe(B, E);
+      var dxCarta = (boca.x + B.width * 0.06) - (G.left + G.width / 2);
+      var dyCarta = (boca.y + 2) - G.bottom;
+      var pinzaX = H.left + H.width * PINZA_X;
+      var pinzaY = H.top + H.height * PINZA_Y;
+      var agarreX = G.left + dxCarta + G.width * 0.78;
+      var agarreY = G.top + dyCarta + G.height * 0.28;
+      var dxMano = agarreX - pinzaX;
+      var dyMano = agarreY - pinzaY;
+      var desde = (E.right + 16) - (G.left + dxCarta);
+      return {
+        dxCarta: dxCarta, dyCarta: dyCarta, dxMano: dxMano, dyMano: dyMano,
+        desde: desde, yDrop: dyCarta + G.height + 20, corte: boca.corte
+      };
     }
     function armar(progreso) {
       if (tl) { tl.kill(); tl = null; }
-      carta.style.visibility = '';
+      mover.style.visibility = '';
       var m = medida();
-      g.set(solapa, { rotationX: 0, transformOrigin: '50% 34.23%' });
-      g.set([mano, carta], { x: m.desdeX, y: m.y });
-      tl = g.timeline({ onUpdate: function () { recortar(m.y); } });
-      tl.to([mano, carta], { x: m.x, duration: 1, ease: 'power2.out' })
-        .to(solapa, { rotationX: -75, transformOrigin: '50% 34.23%', duration: .55, ease: 'power2.out' }, '+=.28')
-        .to(carta, { y: m.yDentro, duration: .75, ease: 'power2.in' }, '+=.15')
-        .to(solapa, { rotationX: 0, transformOrigin: '50% 34.23%', duration: .42, ease: 'power2.inOut' })
-        .to(mano, { x: m.salidaX, duration: .8, ease: 'power2.in' }, '+=.08');
+      ponerCorte(m.corte);
+      g.set(solapaVista, { rotation: 0, transformOrigin: '0% 100%' });
+      g.set(mover, { x: m.dxCarta + m.desde, y: m.dyCarta });
+      g.set(mano, { x: m.dxMano + m.desde, y: m.dyMano });
+      tl = g.timeline();
+      tl.to(mover, { x: m.dxCarta, duration: 1.3, ease: 'power2.out' }, 0)
+        .to(mano, { x: m.dxMano, duration: 1.3, ease: 'power2.out' }, 0)
+        .to(solapaVista, { rotation: -52, duration: .6, ease: 'back.out(1.7)', transformOrigin: '0% 100%' }, 1.9)
+        .to(mover, { y: m.yDrop, duration: 1, ease: 'power1.in', onComplete: function () { mover.style.visibility = 'hidden'; } }, 3)
+        .to(solapaVista, { rotation: 0, duration: .5, ease: 'back.out(1.4)', transformOrigin: '0% 100%' }, 4.5)
+        .to(mano, { x: m.dxMano + m.desde, duration: 1.1, ease: 'power2.in' }, 5.15);
       if (progreso) tl.progress(progreso);
     }
     armar(0);
     var espera = 0;
     window.addEventListener('resize', function () {
       if (!tl || tl.progress() >= 1) {
-        var m = medida();
-        g.set(solapa, { rotationX: 0, transformOrigin: '50% 34.23%' });
-        g.set(mano, { x: m.salidaX, y: m.y });
-        carta.style.visibility = 'hidden';
+        var fin = medida();
+        ponerCorte(fin.corte);
+        g.set(solapaVista, { rotation: 0, transformOrigin: '0% 100%' });
+        g.set(mano, { x: fin.dxMano + fin.desde, y: fin.dyMano });
+        g.set(mover, { x: fin.dxCarta, y: fin.yDrop });
         return;
       }
       var p = tl.progress();
