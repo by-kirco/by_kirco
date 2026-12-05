@@ -1,63 +1,184 @@
-/* by_kirco · Navidad — música de fondo en bucle.
-   Se activa con la primera interacción (el navegador bloquea el autoplay con sonido).
-   Volumen inicial 0.5, slider de 0 a 1. Si la persona silencia, se recuerda en localStorage. */
+/* by_kirco · Navidad — piano de fondo, en bucle y sin corte.
+   Apagado hasta que la persona lo enciende. El navegador no deja sonar solo.
+   Si lo dejó encendido, la página siguiente espera su primer toque y retoma. */
 (function () {
-  var SRC = '/navidad/assets/bucle_lofi_navidad.mp3';
-  var MAX = 1;
-  var INICIAL = 0.5;
-  var KEY = 'kirco-navidad-musica-silenciada';
-  var KEY_VOL = 'kirco-navidad-musica-volumen';
-  var KEY_VOL_V = 'kirco-navidad-musica-volumen-v';
-  var eventos = ['pointerdown', 'click', 'keydown', 'touchstart'];
+  if (/\/panel\.html$/.test(location.pathname)) return;
 
-  var silenciada = false;
-  try { silenciada = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  var OGG = '/navidad/assets/audio/piano_navidad_loop.ogg';
+  var MP3 = '/navidad/assets/audio/piano_navidad_loop.mp3';
+  var VOLUMEN = 0.08;
+  var FUNDIDO = 1.5;
+  var KEY = 'kirco-navidad-musica';
 
-  function tope(v) {
-    v = Number(v);
-    if (isNaN(v)) return INICIAL;
-    if (v < 0) return 0;
-    if (v > MAX) return MAX;
-    return v;
-  }
+  var quiere = false;
+  try { quiere = localStorage.getItem(KEY) === '1'; } catch (e) {}
 
-  /* El tope antiguo era 0.1. Si ese valor quedó guardado, era el máximo de entonces,
-     no una elección de quedarse bajito. En la escala nueva solo se respeta un 0.1
-     marcado con la versión actual. */
-  function leerVolumen() {
-    var guardado = null;
-    var escalaNueva = false;
+  var ctx = null;
+  var gain = null;
+  var fuente = null;
+  var buffer = null;
+  var pedido = null;
+  var reserva = null;
+  var sonando = false;
+  var pidiendo = false;
+  var token = 0;
+  var gestosPuestos = false;
+
+  function guardar(on) {
+    quiere = !!on;
     try {
-      guardado = localStorage.getItem(KEY_VOL);
-      escalaNueva = localStorage.getItem(KEY_VOL_V) === '1';
-    } catch (e) { return INICIAL; }
-    if (guardado == null || guardado === '') return INICIAL;
-    var n = Number(guardado);
-    if (isNaN(n)) return INICIAL;
-    if (!escalaNueva && n === 0.1) return INICIAL;
-    return tope(n);
-  }
-
-  function guardarVolumen(v) {
-    try {
-      localStorage.setItem(KEY_VOL, String(v));
-      localStorage.setItem(KEY_VOL_V, '1');
+      if (quiere) localStorage.setItem(KEY, '1');
+      else localStorage.removeItem(KEY);
     } catch (e) {}
   }
 
-  var volumen = leerVolumen();
-  var iniciado = false;
-  var audio = document.createElement('audio');
-  audio.src = SRC;
-  audio.loop = true;
-  audio.preload = 'metadata';
-  audio.setAttribute('playsinline', '');
-  audio.setAttribute('webkit-playsinline', '');
-  audio.volume = volumen;
+  function oggSoportado() {
+    var a = document.createElement('audio');
+    if (!a.canPlayType) return false;
+    return !!(a.canPlayType('audio/ogg; codecs="vorbis"') || a.canPlayType('audio/ogg; codecs="opus"') || a.canPlayType('audio/ogg'));
+  }
+
+  function urlInicial() {
+    return oggSoportado() ? OGG : MP3;
+  }
+
+  function traer(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('audio');
+      return r.arrayBuffer();
+    });
+  }
+
+  function reservar() {
+    if (reserva || buffer) return;
+    var url = urlInicial();
+    traer(url).then(function (bytes) {
+      if (!reserva) reserva = { url: url, bytes: bytes };
+    }).catch(function () {});
+  }
+
+  function cuandoOcioso(fn) {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 2500 });
+    else setTimeout(fn, 700);
+  }
+
+  function decodificar(bytes) {
+    return new Promise(function (ok, mal) {
+      var asentado = false;
+      function bien(buf) { if (!asentado) { asentado = true; ok(buf); } }
+      function fallo() { if (!asentado) { asentado = true; mal(new Error('decode')); } }
+      var resultado;
+      try {
+        resultado = ctx.decodeAudioData(bytes.slice(0), bien, fallo);
+      } catch (e) {
+        fallo();
+        return;
+      }
+      if (resultado && typeof resultado.then === 'function') resultado.then(bien, fallo);
+    });
+  }
+
+  function bytesDe(url) {
+    if (reserva && reserva.url === url) return Promise.resolve(reserva.bytes);
+    return traer(url);
+  }
+
+  function obtenerBuffer() {
+    if (buffer) return Promise.resolve(buffer);
+    if (pedido) return pedido;
+    var url = urlInicial();
+    pedido = bytesDe(url).then(function (bytes) {
+      return decodificar(bytes).catch(function () {
+        if (url === MP3) throw new Error('decode');
+        return bytesDe(MP3).then(decodificar);
+      });
+    }).then(function (buf) {
+      buffer = buf;
+      return buf;
+    }).catch(function (e) {
+      pedido = null;
+      throw e;
+    });
+    return pedido;
+  }
+
+  function contextoEnGesto() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) {
+      ctx = new AC();
+      gain = ctx.createGain();
+      gain.gain.value = 0;
+      gain.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') {
+      var re = ctx.resume();
+      if (re && re.catch) re.catch(function () {});
+    }
+    return ctx;
+  }
+
+  function cortarFuente() {
+    if (!fuente) return;
+    try { fuente.stop(); } catch (e) {}
+    try { fuente.disconnect(); } catch (e) {}
+    fuente = null;
+  }
+
+  function sonar(buf) {
+    if (!quiere || !ctx || !buf || !buf.duration) return;
+    cortarFuente();
+    var nodo = ctx.createBufferSource();
+    nodo.buffer = buf;
+    nodo.loop = true;
+    nodo.loopStart = 0;
+    nodo.loopEnd = buf.duration;
+    nodo.connect(gain);
+    fuente = nodo;
+    var ahora = ctx.currentTime;
+    gain.gain.cancelScheduledValues(ahora);
+    gain.gain.setValueAtTime(0, ahora);
+    nodo.start(0);
+    gain.gain.linearRampToValueAtTime(VOLUMEN, ahora + FUNDIDO);
+    sonando = true;
+    if (document.hidden) {
+      var p = ctx.suspend();
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+
+  function arrancar() {
+    if (sonando || pidiendo) return;
+    if (!contextoEnGesto()) return;
+    pidiendo = true;
+    var mio = ++token;
+    obtenerBuffer().then(function (buf) {
+      if (mio !== token || !quiere) { pidiendo = false; return; }
+      pidiendo = false;
+      sonar(buf);
+    }).catch(function () { pidiendo = false; });
+  }
+
+  function apagar() {
+    var mio = ++token;
+    sonando = false;
+    pidiendo = false;
+    if (!ctx || !gain || !fuente) return;
+    var nodo = fuente;
+    var ahora = ctx.currentTime;
+    gain.gain.cancelScheduledValues(ahora);
+    gain.gain.setValueAtTime(gain.gain.value, ahora);
+    gain.gain.linearRampToValueAtTime(0, ahora + FUNDIDO);
+    setTimeout(function () {
+      if (mio !== token) return;
+      try { nodo.stop(); } catch (e) {}
+      try { nodo.disconnect(); } catch (e) {}
+      if (fuente === nodo) fuente = null;
+    }, Math.round(FUNDIDO * 1000) + 60);
+  }
 
   var caja = document.createElement('div');
   caja.className = 'k-musica';
-
   var boton = document.createElement('button');
   boton.type = 'button';
   boton.className = 'k-musica-btn';
@@ -72,128 +193,63 @@
       '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.2 9.2l5.6 5.6M20.8 9.2l-5.6 5.6"/>' +
     '</svg>';
 
-  var etiquetaVol = document.createElement('label');
-  etiquetaVol.className = 'k-musica-vol';
-  var oculto = document.createElement('span');
-  oculto.className = 'k-visually-hidden';
-  oculto.textContent = 'Volumen de la música';
-  var slider = document.createElement('input');
-  slider.type = 'range';
-  slider.min = '0';
-  slider.max = '1';
-  slider.step = '0.01';
-  slider.value = String(volumen);
-  slider.setAttribute('aria-label', 'Volumen de la música');
-  etiquetaVol.appendChild(oculto);
-  etiquetaVol.appendChild(slider);
-
-  caja.appendChild(boton);
-  caja.appendChild(etiquetaVol);
-
-  function guardarSilencio(on) {
-    silenciada = !!on;
-    try {
-      if (silenciada) localStorage.setItem(KEY, '1');
-      else localStorage.removeItem(KEY);
-    } catch (e) {}
-  }
-
   function pintar() {
-    var off = silenciada || audio.volume === 0;
-    boton.innerHTML = off ? iconoOff : iconoOn;
-    boton.setAttribute('aria-label', off ? 'Activar música' : 'Silenciar música');
-    boton.setAttribute('aria-pressed', off ? 'true' : 'false');
-    slider.value = String(audio.volume);
-  }
-
-  function quitarGestos() {
-    eventos.forEach(function (ev) {
-      document.removeEventListener(ev, enGesto, true);
-    });
-  }
-
-  function ponerGestos() {
-    eventos.forEach(function (ev) {
-      document.addEventListener(ev, enGesto, { capture: true, passive: true });
-    });
-  }
-
-  function reproducir() {
-    audio.volume = tope(volumen);
-    var p = audio.play();
-    if (p && p.catch) {
-      p.catch(function () {
-        iniciado = false;
-        pintar();
-        ponerGestos();
-      });
-    }
-    pintar();
-  }
-
-  function intentarEmpezar() {
-    if (iniciado || silenciada) return;
-    iniciado = true;
-    quitarGestos();
-    reproducir();
-  }
-
-  function enGesto(e) {
-    if (caja.contains(e.target)) return;
-    intentarEmpezar();
+    boton.innerHTML = quiere ? iconoOn : iconoOff;
+    boton.setAttribute('aria-label', quiere ? 'Silenciar música' : 'Activar música');
+    boton.setAttribute('aria-pressed', quiere ? 'true' : 'false');
   }
 
   boton.addEventListener('click', function () {
-    var sonando = iniciado && !silenciada && !audio.paused;
-    if (sonando) {
-      audio.pause();
-      guardarSilencio(true);
+    if (quiere) {
+      guardar(false);
+      apagar();
       pintar();
       return;
     }
-    if (silenciada) {
-      guardarSilencio(false);
-      if (audio.volume === 0) {
-        volumen = INICIAL;
-        audio.volume = INICIAL;
-      }
-      if (!iniciado) {
-        iniciado = true;
-        quitarGestos();
-      }
-      reproducir();
-      return;
-    }
-    /* Todavía no suena y el botón dice «Silenciar»: no la arranques. */
-    guardarSilencio(true);
-    quitarGestos();
+    guardar(true);
     pintar();
+    arrancar();
   });
 
-  slider.addEventListener('input', function () {
-    volumen = tope(slider.value);
-    audio.volume = volumen;
-    guardarVolumen(volumen);
-    if (volumen === 0) {
-      audio.pause();
-      guardarSilencio(true);
-    } else if (silenciada) {
-      guardarSilencio(false);
-      if (!iniciado) {
-        iniciado = true;
-        quitarGestos();
+  function enGesto(e) {
+    if (quiere && ctx && ctx.state === 'suspended') {
+      var re = ctx.resume();
+      if (re && re.catch) re.catch(function () {});
+    }
+    if (!quiere || sonando || pidiendo) return;
+    if (e && caja.contains(e.target)) return;
+    arrancar();
+  }
+
+  function ponerGestos() {
+    if (gestosPuestos) return;
+    gestosPuestos = true;
+    document.addEventListener('pointerdown', enGesto, { capture: true, passive: true });
+    document.addEventListener('click', enGesto, { capture: true, passive: true });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx) return;
+    if (document.hidden) {
+      if (sonando && ctx.state === 'running') {
+        var p = ctx.suspend();
+        if (p && p.catch) p.catch(function () {});
       }
-      reproducir();
-    } else {
-      pintar();
+      return;
+    }
+    if (quiere && sonando && ctx.state === 'suspended') {
+      var re = ctx.resume();
+      if (re && re.catch) re.catch(function () {});
     }
   });
 
   function montar() {
     if (document.querySelector('.k-musica')) return;
+    caja.appendChild(boton);
     document.body.appendChild(caja);
     pintar();
-    if (!silenciada) ponerGestos();
+    ponerGestos();
+    cuandoOcioso(reservar);
   }
 
   if (document.body) montar();
