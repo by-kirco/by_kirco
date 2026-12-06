@@ -1,9 +1,8 @@
 /* POST /api/navidad/carta
    Guarda una carta nueva. Toda la validación que importa vive aquí, nunca solo en el navegador:
-   plazo, límite de 100, un correo = una carta activa, destino único, filtro de contenido. */
+   plazo, límite de 100, un correo = una carta activa, destino único. */
 const crypto = require('crypto');
 const { getSupabase } = require('./_supabase');
-const filtro = require('./_filtro');
 
 const TOTAL = 100;
 const PLAZO_UTC = '2026-12-23T22:59:59Z'; // 23/12/2026 23:59 Europe/Madrid
@@ -43,12 +42,6 @@ module.exports = async function handler(req, res) {
   if (!correoValido(correo)) return res.status(422).json({ error: 'Escribe un correo válido.' });
   if (texto.length < 80) return res.status(422).json({ error: 'Escribe un poquito más: hacen falta al menos 80 caracteres.' });
   if (texto.length > 3000) return res.status(422).json({ error: 'Tu carta es demasiado larga.' });
-
-  const filtroTexto = filtro.revisa(texto);
-  const filtroNombre = filtro.revisa(seudonimo);
-  if (!filtroTexto.ok || !filtroNombre.ok) {
-    return res.status(422).json({ error: 'Hay algo en tu carta o en tu seudónimo que no puede ir (insultos, amenazas, discriminación, contenido sexual, enlaces o datos de contacto). Revísalo y vuelve a intentarlo.' });
-  }
 
   if (Date.now() > new Date(PLAZO_UTC).getTime()) {
     return res.status(403).json({ error: 'El plazo para escribir ha terminado.' });

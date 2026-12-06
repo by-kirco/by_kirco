@@ -1,9 +1,7 @@
 /* POST /api/navidad/nota — body: { token, texto }
    Guarda la nota de agradecimiento de quien acaba de leer su carta. Una por carta (lo
-   garantiza también el índice único de la tabla). Pasa por el mismo filtro de contenido
-   que las cartas, porque la nota se reenvía tal cual a quien escribió la carta original. */
+   garantiza también el índice único de la tabla). La nota se reenvía tal cual a quien escribió la carta original. */
 const { getSupabase } = require('./_supabase');
-const filtro = require('./_filtro');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -21,11 +19,6 @@ module.exports = async function handler(req, res) {
   if (!token) return res.status(422).json({ error: 'Falta el enlace de tu carta.' });
   if (!texto) return res.status(422).json({ error: 'Escribe algo antes de enviar.' });
   if (texto.length > 300) return res.status(422).json({ error: 'Tu nota es demasiado larga: como mucho 300 caracteres.' });
-
-  const filtroTexto = filtro.revisa(texto);
-  if (!filtroTexto.ok) {
-    return res.status(422).json({ error: 'Hay algo en tu nota que no puede ir (insultos, amenazas, discriminación, contenido sexual, enlaces o datos de contacto). Revísala y vuelve a intentarlo.' });
-  }
 
   let stage = 'init';
   try {

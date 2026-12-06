@@ -156,7 +156,6 @@
 </div>
 
 <script src="/navidad/js/kirco-anim.js"></script>
-<script src="/navidad/js/filtro.js"></script>
 <script src="/navidad/js/carta-jpg.js"></script>
 <script>
 (function () {
@@ -276,8 +275,6 @@
     var errBox = q('p-gracias-error');
     errBox.style.display = 'none';
     if (!texto) { errBox.textContent = 'Escribe algo antes de enviar.'; errBox.style.display = 'flex'; return; }
-    var r = window.KFiltro ? KFiltro.revisa(texto) : { ok: true };
-    if (!r.ok) { errBox.textContent = 'Hay algo en tu nota que no puede ir. Revísala y vuelve a intentarlo.'; errBox.style.display = 'flex'; return; }
     q('b-enviar-gracias').setAttribute('aria-disabled', 'true');
     q('b-enviar-gracias').disabled = true;
     fetch('/api/navidad/nota', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), texto: texto }) })

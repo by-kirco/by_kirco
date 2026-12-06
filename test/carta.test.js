@@ -1,6 +1,7 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const carta = require('../api/navidad/carta');
+const filtro = require('../api/navidad/_filtro');
 const { setSupabaseForTests, resetSupabaseForTests, llamadasSupabase } = require('../api/navidad/_supabase');
 const { createFakeSupabase, mockRes } = require('./helpers/fakeSupabase');
 
@@ -107,5 +108,18 @@ describe('carta.js', { concurrency: 1 }, () => {
       assert.equal(fake.tables.cartas[0].estado, 'pendiente');
       assert.equal(fake.tables.cartas[0].saludo, 'querido');
     }
+  });
+
+  it('una palabra de la lista del filtro no rechaza la carta ni el seudónimo', async () => {
+    const texto = 'Hoy te escribo desde el banco, sin prisa. gilipollas. Quiero que leas esto con calma y que te llegue entero.';
+    assert.equal(filtro.revisa(texto).ok, false);
+    assert.equal(filtro.revisa('gilipollas').ok, false);
+    assert.ok(texto.length >= 80);
+    const fake = createFakeSupabase();
+    const res = await post(cuerpo({ texto, seudonimo: 'gilipollas' }), fake);
+    assert.equal(res.statusCode, 201, JSON.stringify(res.body));
+    assert.equal(fake.tables.cartas.length, 1);
+    assert.equal(fake.tables.cartas[0].seudonimo, 'gilipollas');
+    assert.match(fake.tables.cartas[0].texto, /gilipollas/);
   });
 });
