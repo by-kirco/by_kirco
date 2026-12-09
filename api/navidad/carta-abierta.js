@@ -20,6 +20,12 @@ module.exports = async function handler(req, res) {
   const token = String((req.query && req.query.t) || '').trim();
   if (!token) return res.status(404).json({ estado: 'no_encontrada' });
 
+  /* Antes del 25 la página pública espera este estado. En preview no hay carta que abrir. */
+  if (process.env.VERCEL_ENV === 'preview') {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ estado: 'antes', objetivo: new Date(objetivoEfectivo()).toISOString() });
+  }
+
   try {
     const supabase = getSupabase();
 

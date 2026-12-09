@@ -47,6 +47,12 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'El plazo para escribir ha terminado.' });
   }
 
+  /* Solo el deploy de preview: mismas validaciones, pero no hay Supabase ni Resend.
+     Producción no entra aquí. */
+  if (process.env.VERCEL_ENV === 'preview') {
+    return res.status(201).json({ ok: true, demo: true, id: 'demo', token: 'demo' });
+  }
+
   let stage = 'init';
   try {
     stage = 'getSupabase';

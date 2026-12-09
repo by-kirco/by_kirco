@@ -12,6 +12,19 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido.' });
   }
 
+  /* Preview no tiene Supabase. La acción sigue abierta, con la misma forma que producción. */
+  if (process.env.VERCEL_ENV === 'preview') {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({
+      escritas: 0,
+      total: TOTAL,
+      cerrado: false,
+      cerradoPorLimite: false,
+      cerradoPorPlazo: false,
+      bolsa: []
+    });
+  }
+
   try {
     const supabase = getSupabase();
 

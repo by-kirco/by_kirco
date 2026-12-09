@@ -20,6 +20,10 @@ module.exports = async function handler(req, res) {
   if (!texto) return res.status(422).json({ error: 'Escribe algo antes de enviar.' });
   if (texto.length > 300) return res.status(422).json({ error: 'Tu nota es demasiado larga: como mucho 300 caracteres.' });
 
+  if (process.env.VERCEL_ENV === 'preview') {
+    return res.status(201).json({ ok: true, demo: true });
+  }
+
   let stage = 'init';
   try {
     stage = 'getSupabase';
