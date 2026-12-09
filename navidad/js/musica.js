@@ -249,7 +249,6 @@
     document.body.appendChild(caja);
     pintar();
     ponerGestos();
-    cuandoOcioso(reservar);
   }
 
   if (document.body) montar();

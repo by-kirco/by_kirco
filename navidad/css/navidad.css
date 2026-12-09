@@ -4,21 +4,24 @@
 
 @font-face {
   font-family: "Darumadrop One";
-  src: url("../fonts/DarumadropOne-Regular.ttf") format("truetype");
+  src: url("../fonts/DarumadropOne-Regular.woff2") format("woff2"),
+       url("../fonts/DarumadropOne-Regular.ttf") format("truetype");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Indie Flower";
-  src: url("../fonts/IndieFlower-Regular.ttf") format("truetype");
+  src: url("../fonts/IndieFlower-Regular.woff2") format("woff2"),
+       url("../fonts/IndieFlower-Regular.ttf") format("truetype");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "OCR B Std";
-  src: url("../../fonts/OCRBStd.otf") format("opentype");
+  src: url("../fonts/OCRBStd.woff2") format("woff2"),
+       url("../../fonts/OCRBStd.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
