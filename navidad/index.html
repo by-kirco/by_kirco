@@ -35,9 +35,6 @@
   .k-sub { margin: 0; font-family: var(--font-mono); font-size: 24px; line-height: 1.3; color: #fff; }
   .k-comp { flex: 1 1 340px; max-width: 620px; position: relative; z-index: 2; transform: translateY(calc(9% + 30px)); }
   .k-comp svg { display: block; width: 100%; height: auto; }
-  .k-contador { display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
-  .k-barra { height: 10px; border-radius: 999px; background: rgba(255,255,255,.2); overflow: hidden; }
-  .k-barra > span { display: block; height: 100%; width: 0%; border-radius: 999px; background: var(--k-amarillo); transition: width .6s var(--ease-mill3), background-color .4s; }
   .k-pasos { max-width: 1200px; margin: 0 auto; padding: 40px 24px 72px; list-style: none; }
   .k-paso { display: flex; flex-direction: column; gap: 6px; padding: 40px 0; border-top: 2px solid rgba(255,255,255,.25); }
   .k-paso .daruma { margin: 0; font-size: clamp(56px, 10vw, 120px); line-height: 1; color: #fff; }
@@ -68,11 +65,6 @@
       <div id="k-cta-lleno" style="display:none; flex-direction: column; gap: 6px;">
         <span class="btn" aria-disabled="true" id="k-lleno-boton" style="align-self:flex-start;background:var(--k-papel);color:var(--k-tinta-suave);border:2px solid var(--k-tinta-suave);cursor:default">El buzón está lleno</span>
         <p id="k-lleno-texto" style="margin:0;font-size:16px;color:#fff">Este año ya no caben más cartas. Gracias por querer escribir.</p>
-      </div>
-
-      <div class="k-contador" role="status">
-        <p style="margin:0;font-size:16px;color:#fff"><span class="etiqueta" id="k-escritas" style="font-size:20px;letter-spacing:0">…</span> de 100 cartas en el buzón</p>
-        <div class="k-barra" aria-hidden="true"><span id="k-barra-fill"></span></div>
       </div>
     </div>
 
@@ -107,15 +99,9 @@
   K.pintarCopos(document.getElementById('k-copos'));
   K.listo(function () { K.nieve(document.getElementById('k-copos')); });
 
-  function pintarContador(escritas, cerradoPorLimite, cerradoPorPlazo) {
-    escritas = Math.max(0, Math.min(TOTAL, escritas));
+  function pintarCierre(escritas, cerradoPorLimite, cerradoPorPlazo) {
     var lleno = escritas >= TOTAL || cerradoPorLimite;
     var cerrado = lleno || cerradoPorPlazo;
-    document.getElementById('k-escritas').textContent = escritas;
-    var pct = Math.round(escritas / TOTAL * 100);
-    var fill = document.getElementById('k-barra-fill');
-    fill.style.width = pct + '%';
-    fill.style.background = (escritas / TOTAL >= .9) ? 'var(--k-naranja)' : 'var(--k-amarillo)';
     document.getElementById('k-cta-abierto').style.display = cerrado ? 'none' : 'flex';
     document.getElementById('k-cta-lleno').style.display = cerrado ? 'flex' : 'none';
     if (cerrado) {
@@ -132,9 +118,9 @@
   }
 
   fetch('/api/navidad/estado').then(function (r) { return r.json(); }).then(function (d) {
-    pintarContador(d.escritas || 0, !!d.cerradoPorLimite, !!d.cerradoPorPlazo || plazoCerrado());
+    pintarCierre(d.escritas || 0, !!d.cerradoPorLimite, !!d.cerradoPorPlazo || plazoCerrado());
   }).catch(function () {
-    pintarContador(0, false, plazoCerrado());
+    pintarCierre(0, false, plazoCerrado());
   });
 
   /* composición buzón + pino: si ya está en la página, se anima al momento; si no, se pide. */

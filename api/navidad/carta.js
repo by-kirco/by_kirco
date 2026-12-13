@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
       .in('estado', ['pendiente', 'aprobada']);
     if (errCount) throw errCount;
     if ((escritas || 0) >= TOTAL) {
-      return res.status(403).json({ error: 'El buzón está lleno: ya hay 100 cartas.' });
+      return res.status(403).json({ error: 'El buzón está lleno.' });
     }
 
     stage = 'previas';
