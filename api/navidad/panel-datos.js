@@ -108,6 +108,8 @@ module.exports = async function handler(req, res) {
         para: nombrePara(c),
         fecha: fechaCorta(c.creada_at),
         texto: c.texto || '',
+        destinoId: c.destino_carta_id || null,
+        elegidaPorId: reservaPendiente ? null : (elegidaPorCarta ? elegidaPorCarta.id : null),
         yaElegida: reservaPendiente ? null : (elegidaPorCarta ? elegidaPorCarta.seudonimo : null),
         esDeKirco: !!(c.correo && c.correo.indexOf('by.kirco+') === 0),
         recibe_reserva_id: reservaPendiente ? c.recibe_reserva_id : null,

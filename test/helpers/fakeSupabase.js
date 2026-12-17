@@ -28,7 +28,7 @@ function createFakeSupabase(initial, options) {
   function conflicto(table, row, others) {
     if (!unique) return null;
     const cols = table === 'cartas'
-      ? ['recibe_carta_id', 'recibe_reserva_id']
+      ? ['recibe_carta_id', 'recibe_reserva_id', 'destino_carta_id']
       : table === 'cartas_reserva'
         ? ['usada_en_carta_id']
         : [];

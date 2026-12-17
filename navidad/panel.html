@@ -25,6 +25,13 @@
   .p-badge-yellow { background: var(--k-amarillo); color: var(--k-tinta); border: 2px solid var(--k-amarillo); }
   .p-badge-orange { background: var(--k-naranja-tint); color: var(--k-naranja-deep); border: 2px solid var(--k-naranja); }
   .p-carta { border-radius: 18px; background: var(--k-papel); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .p-destino { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .p-destino-label { flex: 0 0 auto; margin: 0; font-size: 13px; font-weight: 700; }
+  .p-destino-select { height: 44px; flex: 1 1 180px; min-width: 0; width: auto; }
+  .p-destino-estado { flex: 1 1 100%; margin: 0; min-height: 1.2em; font-size: 13px; }
+  .p-destino-estado.is-wait { color: var(--k-tinta-suave); }
+  .p-destino-estado.is-ok { color: var(--k-verde-deep); }
+  .p-destino-estado.is-error { color: var(--k-naranja-deep); }
   .p-tabla { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; }
   .p-tabla td, .p-tabla th { padding: 10px 8px; border-bottom: 2px solid #ece3cf; text-align: left; }
   .p-tabla th { border-bottom: 2px solid var(--k-verde); }
@@ -302,6 +309,31 @@
     });
   }
 
+  var destinoAvisado = null;
+
+  function opcionesDestino(carta, todas) {
+    return (todas || []).filter(function (o) {
+      if (o.reservaPendiente || o.id === carta.id) return false;
+      if (o.elegidaPorId && o.elegidaPorId !== carta.id) return false;
+      return true;
+    });
+  }
+
+  function selectorDestinoHtml(carta, todas) {
+    var opciones = opcionesDestino(carta, todas);
+    if (carta.destinoId && !opciones.some(function (o) { return o.id === carta.destinoId; })) {
+      opciones = [{ id: carta.destinoId, nombre: carta.para }].concat(opciones);
+    }
+    var html = '<option value="">Al azar</option>' + opciones.map(function (o) {
+      return '<option value="' + escapa(o.id) + '"' + (o.id === carta.destinoId ? ' selected' : '') + '>' + escapa(o.nombre) + '</option>';
+    }).join('');
+    var estado = destinoAvisado === carta.id ? '<p class="p-destino-estado is-ok" role="status">Guardado</p>' : '<p class="p-destino-estado" role="status"></p>';
+    return '<div class="p-destino">' +
+      '<p class="p-destino-label">Destinatario</p>' +
+      '<select class="campo p-destino-select" aria-label="Destinatario de la carta de ' + escapa(carta.nombre) + '">' + html + '</select>' +
+      estado + '</div>';
+  }
+
   function pintarAprobadas(aprobadas, reservaDisponibles) {
     var host = document.getElementById('p-aprobadas');
     if (!aprobadas || !aprobadas.length) { host.innerHTML = '<div style="padding:20px 16px;text-align:center;border-radius:20px;background:var(--k-papel)"><p style="margin:0;font-size:14px;color:var(--k-tinta-suave)">No hay cartas aprobadas sin repartir.</p></div>'; return; }
@@ -317,6 +349,7 @@
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">' +
         '<p class="etiqueta" style="margin:0;font-size:13px">' + escapa(c.nombre) + (c.esDeKirco ? ' <span style="color:var(--k-naranja-deep)">· relleno de Kirco</span>' : '') + (c.consiente_redes === true ? ' <span style="color:var(--k-verde-deep)">· Nombre en redes</span>' : '') + ' → ' + escapa(c.para) + ' · ' + escapa(c.fecha) + '</p>' +
         (c.yaElegida ? '<span class="p-badge p-badge-orange">Ya elegida por ' + escapa(c.yaElegida) + '</span>' : '<span class="p-badge p-badge-green">En el buzón</span>') + '</div>' +
+        selectorDestinoHtml(c, aprobadas) +
         textoEditableHtml(c.texto) +
         motivoBoxHtml() +
         '<div style="padding:12px 14px;border-radius:13px;background:var(--k-verde-tint);border:1.5px solid var(--k-verde)">' +
@@ -351,6 +384,37 @@
           .catch(function () { alert('No se pudo conectar. Inténtalo de nuevo.'); art.querySelectorAll('button, select').forEach(function (x) { x.disabled = false; }); });
       });
     });
+    host.querySelectorAll('article').forEach(function (art) {
+      var select = art.querySelector('.p-destino-select');
+      if (!select) return;
+      var previo = select.value;
+      select.addEventListener('change', function () {
+        var estado = art.querySelector('.p-destino-estado');
+        var elegido = select.value;
+        select.disabled = true;
+        estado.className = 'p-destino-estado is-wait';
+        estado.textContent = 'Guardando…';
+        api('panel-destino', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: art.getAttribute('data-id'), destinoId: elegido || null }) })
+          .then(function (res) {
+            if (res.status === 200) {
+              destinoAvisado = art.getAttribute('data-id');
+              cargarDatos();
+            } else {
+              select.value = previo;
+              select.disabled = false;
+              estado.className = 'p-destino-estado is-error';
+              estado.textContent = (res.body && res.body.error) || 'No se ha podido guardar.';
+            }
+          })
+          .catch(function () {
+            select.value = previo;
+            select.disabled = false;
+            estado.className = 'p-destino-estado is-error';
+            estado.textContent = 'No se ha podido guardar. Inténtalo de nuevo.';
+          });
+      });
+    });
+    destinoAvisado = null;
   }
 
   function pintarNotas(notas) {

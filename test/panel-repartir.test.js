@@ -1,6 +1,7 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const repartir = require('../api/navidad/panel-repartir');
+const abierta = require('../api/navidad/carta-abierta');
 const { setSupabaseForTests, resetSupabaseForTests } = require('../api/navidad/_supabase');
 const { setEnviaEmailForTests, resetEnviaEmailForTests, llamadasEmail } = require('../api/navidad/_resend');
 const { setSesionForTests, resetSesionForTests } = require('../api/navidad/_auth');
@@ -82,15 +83,42 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     const res = await post(fake);
     assert.equal(res.statusCode, 200, JSON.stringify(res.body));
     sinAutoenvioNiDobles(fake.tables.cartas);
-    assert.ok(fake.tables.cartas.some((c) => c.recibe_carta_id === 'a'));
     assert.equal(fake.tables.cartas.find((c) => c.id === 'a').recibe_reserva_id, 'r1');
-    const aCiro = enviados.find((m) => m.to === 'ciro@example.com');
+    assert.equal(res.body.emparejadas, 2);
+    assert.ok(fake.tables.cartas.find((c) => c.id === 'b').recibe_carta_id);
+    assert.ok(fake.tables.cartas.find((c) => c.id === 'c').recibe_carta_id);
+    assert.equal(res.body.cartasSinDestinatario.length, 1);
+    assert.equal(res.body.sinCarta.length, 0);
     const aAna = enviados.find((m) => m.to === 'ana@example.com');
     assert.ok(aAna);
+    const sinEnviar = res.body.cartasSinDestinatario[0].id;
+    for (const m of enviados) {
+      const quien = fake.tables.cartas.find((c) => c.correo === m.to);
+      const entrego = quien.id !== sinEnviar;
+      assert.equal(m.html.includes('Y la tuya también ha llegado'), entrego);
+    }
+  });
+
+  it('quien tiene reserva sigue pudiendo ser remitente cuando es la única pareja posible', async () => {
+    dia25();
+    const fake = createFakeSupabase({
+      cartas: [
+        carta({ id: 'a', token: 'tok-a', seudonimo: 'Ana', correo: 'ana@example.com', recibe_reserva_id: 'r1', texto: 'carta de ana' }),
+        carta({ id: 'b', token: 'tok-b', seudonimo: 'Bea', correo: 'bea@example.com', texto: 'carta de bea' })
+      ]
+    });
+    const res = await post(fake);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+    sinAutoenvioNiDobles(fake.tables.cartas);
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'b').recibe_carta_id, 'a');
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'a').recibe_carta_id, null);
+    const aAna = enviados.find((m) => m.to === 'ana@example.com');
+    const aBea = enviados.find((m) => m.to === 'bea@example.com');
+    assert.match(aAna.html, /abrir\.html\?t=tok-a/);
     assert.equal(aAna.html.includes('Y la tuya también ha llegado'), true);
-    assert.ok(aCiro);
-    assert.equal(aCiro.html.includes('Y la tuya también ha llegado'), false);
-    assert.ok(res.body.cartasSinDestinatario.some((c) => c.id === 'c'));
+    assert.match(aBea.html, /abrir\.html\?t=tok-b/);
+    assert.equal(aBea.html.includes('Y la tuya también ha llegado'), false);
+    assert.deepEqual(res.body.cartasSinDestinatario.map((c) => c.id), ['b']);
   });
 
   it('un destino huérfano no para el reparto', async () => {
@@ -184,5 +212,88 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     assert.ok(fake.tables.cartas[0].enviada_25_at);
     assert.equal(enviados[0].to, 'ana@example.com');
     assert.match(enviados[0].html, /abrir\.html\?t=tok-a/);
+  });
+
+  it('respeta la cadena manual A→B→C y el 25 manda a cada quien la carta de quien le tocó', async () => {
+    dia25();
+    const fake = createFakeSupabase({
+      cartas: [
+        carta({ id: 'a', token: 'tok-a', seudonimo: 'Ana', correo: 'ana@example.com', destino_carta_id: 'b', texto: 'texto de ana', saludo: 'querido' }),
+        carta({ id: 'b', token: 'tok-b', seudonimo: 'Bea', correo: 'bea@example.com', destino_carta_id: 'c', texto: 'texto de bea', saludo: 'querida' }),
+        carta({ id: 'c', token: 'tok-c', seudonimo: 'Ciro', correo: 'ciro@example.com', destino_carta_id: 'a', texto: 'texto de ciro', saludo: 'otro' })
+      ]
+    });
+    const res = await post(fake);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+    sinAutoenvioNiDobles(fake.tables.cartas);
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'b').recibe_carta_id, 'a');
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'c').recibe_carta_id, 'b');
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'a').recibe_carta_id, 'c');
+    assert.equal(res.body.emparejadas, 3);
+    assert.equal(res.body.enviados, 3);
+    assert.deepEqual(res.body.cartasSinDestinatario, []);
+    const porCorreo = Object.fromEntries(enviados.map((m) => [m.to, m]));
+    assert.match(porCorreo['bea@example.com'].html, /abrir\.html\?t=tok-b/);
+    assert.match(porCorreo['ciro@example.com'].html, /abrir\.html\?t=tok-c/);
+    assert.match(porCorreo['ana@example.com'].html, /abrir\.html\?t=tok-a/);
+    assert.match(porCorreo['bea@example.com'].subject, /Bea/);
+    assert.equal(porCorreo['ana@example.com'].html.includes('Y la tuya también ha llegado'), true);
+
+    const abiertaRes = mockRes();
+    await abierta({ method: 'GET', query: { t: 'tok-b' } }, abiertaRes);
+    assert.equal(abiertaRes.statusCode, 200);
+    assert.equal(abiertaRes.body.estado, 'abierta');
+    assert.equal(abiertaRes.body.texto, 'texto de ana');
+    assert.equal(abiertaRes.body.firma, 'Ana');
+  });
+
+  it('con un ciclo manual de dos, la carta que queda sola no se autoasigna', async () => {
+    const fake = createFakeSupabase({
+      cartas: [
+        carta({ id: 'a', destino_carta_id: 'b' }),
+        carta({ id: 'b', token: 'tok-b', destino_carta_id: 'a', correo: 'bea@example.com' }),
+        carta({ id: 'c', token: 'tok-c', correo: 'ciro@example.com' })
+      ]
+    });
+    const res = await post(fake);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+    sinAutoenvioNiDobles(fake.tables.cartas);
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'b').recibe_carta_id, 'a');
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'a').recibe_carta_id, 'b');
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'c').recibe_carta_id, null);
+    assert.deepEqual(res.body.cartasSinDestinatario.map((c) => c.id), ['c']);
+    assert.deepEqual(res.body.sinCarta.map((c) => c.id), ['c']);
+    assert.equal(llamadasEmail(), 0);
+  });
+
+  it('un destino manual y el resto al azar no se pisan', async () => {
+    const fake = createFakeSupabase({
+      cartas: [
+        carta({ id: 'a', destino_carta_id: 'c' }),
+        carta({ id: 'b', token: 'tok-b' }),
+        carta({ id: 'c', token: 'tok-c' }),
+        carta({ id: 'd', token: 'tok-d' })
+      ]
+    });
+    const res = await post(fake);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+    sinAutoenvioNiDobles(fake.tables.cartas);
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'c').recibe_carta_id, 'a');
+    assert.equal(res.body.emparejadas, 4);
+    assert.equal(res.body.cartasSinDestinatario.length, 0);
+  });
+
+  it('varias barajas al azar siguen sin autoasignaciones ni colisiones', async () => {
+    for (let n = 0; n < 25; n++) {
+      const ids = ['a', 'b', 'c', 'd', 'e'];
+      const fake = createFakeSupabase({
+        cartas: ids.map((id) => carta({ id, token: `tok-${id}`, correo: `${id}@example.com`, seudonimo: id }))
+      });
+      const res = await post(fake);
+      assert.equal(res.statusCode, 200);
+      sinAutoenvioNiDobles(fake.tables.cartas);
+      assert.equal(res.body.emparejadas, 5);
+      assert.equal(fake.tables.cartas.filter((c) => c.recibe_carta_id).length, 5);
+    }
   });
 });

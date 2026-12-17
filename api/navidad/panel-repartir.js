@@ -1,6 +1,8 @@
 /* POST /api/navidad/panel-repartir — solo con sesión de Sara (PANEL_EMAILS).
-   Fase A: empareja cartas aprobadas. Quien recibió una reserva también puede ser
-   remitente, para que su carta no se quede sin destinatario. No marca enviada_25_at.
+   Fase A: empareja cartas aprobadas. Primero los destino_carta_id manuales,
+   luego el resto al azar, sin autoasignaciones ni dos cartas para la misma persona.
+   Quien recibió una reserva también puede ser remitente, para que su carta no se
+   quede sin destinatario. No marca enviada_25_at.
    Fase B: a partir del 25/12 00:00 (hora de Madrid) envía los correos pendientes,
    incluidos los de reserva. Si el envío falla, la carta sigue pendiente. */
 const { requiereSesion } = require('./_auth');
@@ -28,10 +30,21 @@ function ficha(c) {
   return { id: c.id, seudonimo: c.seudonimo };
 }
 
+function baraja(lista) {
+  const arr = lista.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
 function emparejaAlAzar(senders, targets) {
-  const libres = targets.slice();
+  const libres = baraja(targets);
   const parejas = [];
-  for (const s of senders) {
+  for (const s of baraja(senders)) {
     const idx = libres.findIndex((t) => t.id !== s.id);
     if (idx === -1) {
       const selfIdx = libres.findIndex((t) => t.id === s.id);
