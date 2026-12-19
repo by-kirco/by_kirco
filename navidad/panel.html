@@ -394,7 +394,7 @@
         select.disabled = true;
         estado.className = 'p-destino-estado is-wait';
         estado.textContent = 'Guardando…';
-        api('panel-destino', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: art.getAttribute('data-id'), destinoId: elegido || null }) })
+        api('panel-accion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: art.getAttribute('data-id'), accion: 'destino', destinoId: elegido || null }) })
           .then(function (res) {
             if (res.status === 200) {
               destinoAvisado = art.getAttribute('data-id');

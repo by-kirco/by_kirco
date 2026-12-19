@@ -1,6 +1,6 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const destino = require('../api/navidad/panel-destino');
+const destino = require('../api/navidad/panel-accion');
 const { setSupabaseForTests, resetSupabaseForTests, llamadasSupabase } = require('../api/navidad/_supabase');
 const { setSesionForTests, resetSesionForTests } = require('../api/navidad/_auth');
 const { createFakeSupabase, mockRes } = require('./helpers/fakeSupabase');
@@ -32,7 +32,7 @@ describe('panel-destino', { concurrency: 1 }, () => {
   async function post(fake, body) {
     if (fake) setSupabaseForTests(fake);
     const res = mockRes();
-    await destino({ method: 'POST', body, headers: {} }, res);
+    await destino({ method: 'POST', body: Object.assign({ accion: 'destino' }, body), headers: {} }, res);
     return res;
   }
 
