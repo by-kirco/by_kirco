@@ -68,6 +68,7 @@ function createFakeSupabase(initial, options) {
     eq(col, val) { this.filters.push(['eq', col, val]); return this; }
     in(col, vals) { this.filters.push(['in', col, vals]); return this; }
     is(col, val) { this.filters.push(['is', col, val]); return this; }
+    not(col, op, val) { this.filters.push(['not', col, op, val]); return this; }
     order() { return this; }
     limit(n) { this._limit = n; return this; }
     maybeSingle() { this._single = 'maybe'; return this._promise(); }
@@ -80,12 +81,22 @@ function createFakeSupabase(initial, options) {
     }
 
     matches(row) {
-      return this.filters.every(([op, col, val]) => {
+      return this.filters.every((filter) => {
+        const [op, col, val] = filter;
         if (op === 'eq') return row[col] === val;
         if (op === 'in') return Array.isArray(val) && val.includes(row[col]);
         if (op === 'is') {
           if (val == null) return row[col] == null;
           return row[col] === val;
+        }
+        if (op === 'not') {
+          const innerOp = filter[2];
+          const innerVal = filter[3];
+          if (innerOp === 'is') {
+            if (innerVal == null) return row[col] != null;
+            return row[col] !== innerVal;
+          }
+          return false;
         }
         return false;
       });

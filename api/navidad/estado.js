@@ -4,7 +4,7 @@
 const { getSupabase } = require('./_supabase');
 
 const TOTAL = 100;
-const PLAZO_UTC = '2026-12-23T22:59:59Z'; // 23/12/2026 23:59 Europe/Madrid (CET, UTC+1)
+const PLAZO_UTC = '2026-12-24T13:00:00Z'; // 24/12/2026 14:00 Europe/Madrid (CET, UTC+1)
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {

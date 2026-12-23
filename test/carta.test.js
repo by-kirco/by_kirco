@@ -110,6 +110,30 @@ describe('carta.js', { concurrency: 1 }, () => {
     }
   });
 
+  it('antes de 2026-12-24T13:00:00Z admite la carta', async () => {
+    Date.now = () => Date.parse('2026-12-24T12:59:59Z');
+    const fake = createFakeSupabase();
+    const res = await post(cuerpo(), fake);
+    assert.equal(res.statusCode, 201, JSON.stringify(res.body));
+    assert.equal(fake.tables.cartas.length, 1);
+  });
+
+  it('en el instante 2026-12-24T13:00:00Z todavía admite la carta', async () => {
+    Date.now = () => Date.parse('2026-12-24T13:00:00Z');
+    const fake = createFakeSupabase();
+    const res = await post(cuerpo(), fake);
+    assert.equal(res.statusCode, 201, JSON.stringify(res.body));
+    assert.equal(fake.tables.cartas.length, 1);
+  });
+
+  it('después de 2026-12-24T13:00:00Z rechaza con 403 y no llama a Supabase', async () => {
+    Date.now = () => Date.parse('2026-12-24T13:00:01Z');
+    const res = await post(cuerpo());
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.body.error, 'El plazo para escribir ha terminado.');
+    assert.equal(llamadasSupabase(), 0);
+  });
+
   it('una palabra de la lista del filtro no rechaza la carta ni el seudónimo', async () => {
     const texto = 'Hoy te escribo desde el banco, sin prisa. gilipollas. Quiero que leas esto con calma y que te llegue entero.';
     assert.equal(filtro.revisa(texto).ok, false);

@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { getSupabase } = require('./_supabase');
 
 const TOTAL = 100;
-const PLAZO_UTC = '2026-12-23T22:59:59Z'; // 23/12/2026 23:59 Europe/Madrid
+const PLAZO_UTC = '2026-12-24T13:00:00Z'; // 24/12/2026 14:00 Europe/Madrid (CET, UTC+1)
 const SALUDOS_VALIDOS = { querido: 'querido', querida: 'querida', neutro: 'otro', otro: 'otro' };
 const SALUDO_INVALIDO = 'Elige cómo quieres que te saluden: Querido, Querida u Otro.';
 
