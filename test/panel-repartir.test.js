@@ -5,7 +5,15 @@ const abierta = require('../api/navidad/carta-abierta');
 const { setSupabaseForTests, resetSupabaseForTests } = require('../api/navidad/_supabase');
 const { setEnviaEmailForTests, resetEnviaEmailForTests, llamadasEmail } = require('../api/navidad/_resend');
 const { setSesionForTests, resetSesionForTests } = require('../api/navidad/_auth');
+const { OBJETIVO_25, objetivoEfectivo } = require('../api/navidad/_fechas');
 const { createFakeSupabase, mockRes } = require('./helpers/fakeSupabase');
+
+const SCHEDULED_AT_25 = '2026-12-24T23:00:00Z';
+
+function scheduledAtEsperado() {
+  const iso = new Date(objetivoEfectivo()).toISOString();
+  return iso.endsWith('.000Z') ? iso.slice(0, -5) + 'Z' : iso;
+}
 
 const enviados = [];
 
@@ -38,12 +46,14 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     });
     delete process.env.VERCEL_ENV;
     process.env.NAVIDAD_APERTURA_PRUEBAS = '2099-01-01T00:00:00.000Z';
+    repartir.setPausaMsForTests(0);
   });
 
   afterEach(() => {
     resetSupabaseForTests();
     resetEnviaEmailForTests();
     resetSesionForTests();
+    repartir.resetPausaMsForTests();
     if (prevEnv === undefined) delete process.env.VERCEL_ENV;
     else process.env.VERCEL_ENV = prevEnv;
     if (prevFecha === undefined) delete process.env.NAVIDAD_APERTURA_PRUEBAS;
@@ -136,7 +146,31 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     sinAutoenvioNiDobles(fake.tables.cartas);
   });
 
-  it('antes del 25 no envía nada y cuenta pendientes', async () => {
+  it('en producción, antes del 25 programa para 2026-12-24T23:00:00Z', async () => {
+    process.env.VERCEL_ENV = 'production';
+    delete process.env.NAVIDAD_APERTURA_PRUEBAS;
+    const ahora = Date.now;
+    Date.now = () => Date.parse('2026-12-24T20:00:00Z');
+    try {
+      const fake = createFakeSupabase({
+        cartas: [
+          carta({ id: 'a', correo: 'ana@example.com' }),
+          carta({ id: 'b', token: 'tok-b', seudonimo: 'Bea', correo: 'bea@example.com' })
+        ]
+      });
+      const res = await post(fake);
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.body.programado, true);
+      assert.equal(SCHEDULED_AT_25, new Date(OBJETIVO_25).toISOString().replace('.000Z', 'Z'));
+      assert.equal(llamadasEmail(), 2);
+      assert.ok(enviados.every((m) => m.scheduledAt === SCHEDULED_AT_25));
+      assert.ok(fake.tables.cartas.every((c) => c.enviada_25_at));
+    } finally {
+      Date.now = ahora;
+    }
+  });
+
+  it('antes del 25 programa los correos en Resend y marca enviada_25_at', async () => {
     const fake = createFakeSupabase({
       cartas: [
         carta({ id: 'a', correo: 'ana@example.com' }),
@@ -145,11 +179,13 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     });
     const res = await post(fake);
     assert.equal(res.statusCode, 200);
-    assert.equal(llamadasEmail(), 0);
-    assert.equal(res.body.enviados, 0);
-    assert.ok(res.body.enviosPendientes >= 2);
-    assert.match(res.body.mensaje, /25\/12 00:00/);
-    assert.ok(fake.tables.cartas.every((c) => c.enviada_25_at == null));
+    assert.equal(llamadasEmail(), 2);
+    assert.equal(res.body.enviados, 2);
+    assert.equal(res.body.enviosPendientes, 0);
+    assert.equal(res.body.programado, true);
+    assert.equal(res.body.mensaje, 'Los correos quedaron programados en Resend para el 25/12 a las 00:00.');
+    assert.ok(enviados.every((m) => m.scheduledAt === scheduledAtEsperado()));
+    assert.ok(fake.tables.cartas.every((c) => c.enviada_25_at));
     assert.ok(fake.tables.cartas.every((c) => c.recibe_carta_id));
   });
 
@@ -166,6 +202,9 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     assert.equal(res.body.enviados, 2);
     assert.equal(res.body.fallidos, 0);
     assert.equal(res.body.enviosPendientes, 0);
+    assert.equal(res.body.programado, false);
+    assert.equal(res.body.mensaje, undefined);
+    assert.ok(enviados.every((m) => m.scheduledAt == null));
     assert.ok(fake.tables.cartas.every((c) => c.enviada_25_at));
     assert.equal(llamadasEmail(), 2);
   });
@@ -184,6 +223,36 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     const segunda = await post(fake);
     assert.equal(segunda.body.enviados, 0);
     assert.equal(llamadasEmail(), llamadas);
+  });
+
+  it('antes del 25, pulsar dos veces no vuelve a programar', async () => {
+    const fake = createFakeSupabase({
+      cartas: [
+        carta({ id: 'a', correo: 'ana@example.com' }),
+        carta({ id: 'b', token: 'tok-b', seudonimo: 'Bea', correo: 'bea@example.com' })
+      ]
+    });
+    const primera = await post(fake);
+    assert.equal(primera.body.enviados, 2);
+    assert.ok(enviados.every((m) => m.scheduledAt === scheduledAtEsperado()));
+    const llamadas = llamadasEmail();
+    const segunda = await post(fake);
+    assert.equal(segunda.body.enviados, 0);
+    assert.equal(llamadasEmail(), llamadas);
+  });
+
+  it('antes del 25, un fallo al programar deja la carta pendiente', async () => {
+    resetEnviaEmailForTests();
+    setEnviaEmailForTests(async () => ({ ok: false, error: 'fallo' }));
+    const fake = createFakeSupabase({
+      cartas: [carta({ id: 'a', recibe_reserva_id: 'r1' })]
+    });
+    const res = await post(fake);
+    assert.equal(res.body.programado, true);
+    assert.equal(res.body.fallidos, 1);
+    assert.equal(res.body.enviados, 0);
+    assert.equal(res.body.enviosPendientes, 1);
+    assert.equal(fake.tables.cartas[0].enviada_25_at, null);
   });
 
   it('un fallo de envío deja la carta pendiente', async () => {
@@ -245,6 +314,7 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     assert.equal(abiertaRes.body.estado, 'abierta');
     assert.equal(abiertaRes.body.texto, 'texto de ana');
     assert.equal(abiertaRes.body.firma, 'Ana');
+    assert.ok(enviados.every((m) => m.scheduledAt == null));
   });
 
   it('con un ciclo manual de dos, la carta que queda sola no se autoasigna', async () => {
@@ -263,7 +333,9 @@ describe('panel-repartir', { concurrency: 1 }, () => {
     assert.equal(fake.tables.cartas.find((c) => c.id === 'c').recibe_carta_id, null);
     assert.deepEqual(res.body.cartasSinDestinatario.map((c) => c.id), ['c']);
     assert.deepEqual(res.body.sinCarta.map((c) => c.id), ['c']);
-    assert.equal(llamadasEmail(), 0);
+    assert.equal(llamadasEmail(), 2);
+    assert.ok(enviados.every((m) => m.scheduledAt === scheduledAtEsperado()));
+    assert.equal(fake.tables.cartas.find((c) => c.id === 'c').enviada_25_at, null);
   });
 
   it('un destino manual y el resto al azar no se pisan', async () => {

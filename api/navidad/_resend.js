@@ -5,13 +5,13 @@
 let implPruebas = null;
 let cuentaEmails = 0;
 
-async function enviaEmail({ to, subject, html }) {
+async function enviaEmail({ to, subject, html, scheduledAt }) {
   cuentaEmails += 1;
-  if (implPruebas) return implPruebas({ to, subject, html });
-  return enviaEmailReal({ to, subject, html });
+  if (implPruebas) return implPruebas({ to, subject, html, scheduledAt });
+  return enviaEmailReal({ to, subject, html, scheduledAt });
 }
 
-async function enviaEmailReal({ to, subject, html }) {
+async function enviaEmailReal({ to, subject, html, scheduledAt }) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM || 'by_kirco <onboarding@resend.dev>';
   if (!apiKey) {
@@ -20,13 +20,15 @@ async function enviaEmailReal({ to, subject, html }) {
   }
 
   try {
+    const payload = { from, to: [to], subject, html };
+    if (scheduledAt) payload.scheduled_at = scheduledAt;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ from, to: [to], subject, html })
+      body: JSON.stringify(payload)
     });
     const cuerpo = await res.json().catch(() => ({}));
     if (!res.ok) {

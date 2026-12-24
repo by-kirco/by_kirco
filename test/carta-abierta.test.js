@@ -66,7 +66,7 @@ describe('carta-abierta', { concurrency: 1 }, () => {
     assert.equal(conCarta.calls.some((c) => c.op === 'update'), false);
   });
 
-  it('antes del 25 abre la carta si el correo de entrega ya salió', async () => {
+  it('antes del 25 no abre la carta aunque el correo ya esté programado', async () => {
     process.env.NAVIDAD_APERTURA_PRUEBAS = '2099-01-01T00:00:00.000Z';
     const fake = createFakeSupabase({
       cartas: [
@@ -77,10 +77,9 @@ describe('carta-abierta', { concurrency: 1 }, () => {
     });
     const res = await get(fake);
     assert.equal(res.statusCode, 200);
-    assert.equal(res.body.estado, 'abierta');
-    assert.equal(res.body.texto, 'su carta de prueba');
-    assert.equal(res.body.firma, 'Luis');
-    assert.ok(fake.tables.cartas[0].abierta_at);
+    assert.equal(res.body.estado, 'antes');
+    assert.equal(fake.tables.cartas[0].abierta_at, null);
+    assert.equal(fake.calls.some((c) => c.op === 'update'), false);
   });
 
   it('desde el 25 responde abierta', async () => {
