@@ -64,7 +64,7 @@
       </div>
       <div id="k-cta-lleno" style="display:none; flex-direction: column; gap: 6px;">
         <span class="btn" aria-disabled="true" id="k-lleno-boton" style="align-self:flex-start;background:var(--k-papel);color:var(--k-tinta-suave);border:2px solid var(--k-tinta-suave);cursor:default">El buzón está lleno</span>
-        <p id="k-lleno-texto" style="margin:0;font-size:16px;color:#fff">Este año ya no caben más cartas. Gracias por querer escribir.</p>
+        <p id="k-lleno-texto" style="margin:0;max-width:36ch;font-size:16px;line-height:1.45;color:#fff">Este año ya no caben más cartas. Gracias por querer escribir.</p>
       </div>
     </div>
 
@@ -105,8 +105,8 @@
     document.getElementById('k-cta-abierto').style.display = cerrado ? 'none' : 'flex';
     document.getElementById('k-cta-lleno').style.display = cerrado ? 'flex' : 'none';
     if (cerrado) {
-      document.getElementById('k-lleno-boton').textContent = lleno ? 'El buzón está lleno' : 'El buzón ya está cerrado';
-      document.getElementById('k-lleno-texto').textContent = lleno ? 'Este año ya no caben más cartas. Gracias por querer escribir.' : 'Este año ya no se pueden escribir más cartas. Gracias por querer escribir.';
+      document.getElementById('k-lleno-boton').textContent = lleno ? 'El buzón está lleno' : 'Hemos cerrado el buzón';
+      document.getElementById('k-lleno-texto').textContent = lleno ? 'Este año ya no caben más cartas. Gracias por querer escribir.' : 'Si has escrito tu carta, revisa tu correo el 25 a las 00:00.';
     }
   }
 
