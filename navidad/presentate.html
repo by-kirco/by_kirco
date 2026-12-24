@@ -3,11 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="/navidad/fonts/DarumadropOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <title>Preséntate · Regala una carta por Navidad · by_kirco</title>
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="by_kirco">
+<meta property="og:title" content="Preséntate · Regala una carta por Navidad · by_kirco">
+<meta property="og:description" content="Escribe una carta a alguien que no conoces. El 25 de diciembre a las 00:00, te llega a tu correo la que alguien te ha escrito a ti. Gratis, hasta 100 cartas.">
+<meta property="og:url" content="https://www.bykirco.com/navidad/presentate.html">
+<meta property="og:image" content="https://www.bykirco.com/navidad/assets/og-navidad.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Regala una carta a un desconocido por Navidad.">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@by_kirco">
+<meta name="twitter:title" content="Preséntate · Regala una carta por Navidad · by_kirco">
+<meta name="twitter:description" content="Escribe una carta a alguien que no conoces. El 25 de diciembre a las 00:00, te llega a tu correo la que alguien te ha escrito a ti. Gratis, hasta 100 cartas.">
+<meta name="twitter:image" content="https://www.bykirco.com/navidad/assets/og-navidad.jpg">
 <link rel="stylesheet" href="/navidad/css/navidad.css">
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 </head>
 <body class="k-raiz sobre-oscuro k-oscuro">
 <style>
@@ -20,7 +37,7 @@
 
   <header class="k-header">
     <a href="/navidad/index.html" class="chip-volver">← Volver</a>
-    <img src="/navidad/assets/img/logo_blanco.png" alt="by_kirco" style="height:40px">
+    <img src="/navidad/assets/img/logo_blanco.webp" width="54" height="40" alt="by_kirco" style="height:40px">
   </header>
 
   <main class="k-main">
@@ -35,7 +52,8 @@
 
         <div style="display:flex;flex-direction:column;gap:8px">
           <label for="seudonimo">Tu nombre o seudónimo</label>
-          <input id="seudonimo" class="campo" type="text" maxlength="40" autocomplete="nickname" placeholder="Firmarás y te saludarán con él">
+          <input id="seudonimo" class="campo" type="text" maxlength="40" autocomplete="nickname" placeholder="Firmarás y te saludarán con él" aria-describedby="seudonimo-error">
+          <p id="seudonimo-error" role="alert" class="aviso-error" style="display:none;margin:0"><span aria-hidden="true" class="icono-error">!</span>Escribe tu nombre o seudónimo.</p>
         </div>
 
         <fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:12px">
@@ -43,8 +61,9 @@
           <div id="g-saludo" style="display:flex;flex-wrap:wrap;gap:8px" role="group">
             <button type="button" class="op" data-v="querido" aria-pressed="false">Querido</button>
             <button type="button" class="op" data-v="querida" aria-pressed="false">Querida</button>
-            <button type="button" class="op" data-v="neutro" aria-pressed="false">Hola,</button>
+            <button type="button" class="op" data-v="otro" aria-pressed="false">Otro</button>
           </div>
+          <p id="saludo-error" role="alert" class="aviso-error" style="display:none;margin:0"><span aria-hidden="true" class="icono-error">!</span>Elige cómo quieres que te saluden.</p>
           <p id="p-saludo-vista" style="margin:0;font-size:16px;color:var(--k-verde-deep);display:none">La carta que te llegue empezará: «Hola, <span id="p-saludo-nombre">tu seudónimo</span>:»</p>
         </fieldset>
 
@@ -92,11 +111,22 @@
   var bolsa = [];
 
   function nombre() { return (document.getElementById('seudonimo').value || '').trim() || 'tu seudónimo'; }
+  function valorNombre() { return (document.getElementById('seudonimo').value || '').trim().slice(0, 40); }
+  function saludoValido(v) { return v === 'querido' || v === 'querida' || v === 'otro'; }
+
+  function mostrarErrorNombre(on) {
+    var input = document.getElementById('seudonimo');
+    document.getElementById('seudonimo-error').style.display = on ? 'flex' : 'none';
+    input.setAttribute('aria-invalid', on ? 'true' : 'false');
+  }
+  function mostrarErrorSaludo(on) {
+    document.getElementById('saludo-error').style.display = on ? 'flex' : 'none';
+    document.getElementById('g-saludo').setAttribute('aria-invalid', on ? 'true' : 'false');
+  }
 
   function pintarSaludo() {
     document.querySelectorAll('#g-saludo .op').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.saludo ? 'true' : 'false'); });
-    var neutro = !!st.saludo && st.saludo !== 'querido' && st.saludo !== 'querida';
-    document.getElementById('p-saludo-vista').style.display = neutro ? 'block' : 'none';
+    document.getElementById('p-saludo-vista').style.display = st.saludo === 'otro' ? 'block' : 'none';
     document.getElementById('p-saludo-nombre').textContent = nombre();
   }
 
@@ -122,11 +152,30 @@
     document.getElementById('p-tema-num').textContent = (st.tema % T.length + 1) + ' / ' + T.length;
   }
 
-  document.getElementById('seudonimo').addEventListener('input', pintarSaludo);
-  document.querySelectorAll('#g-saludo .op').forEach(function (b) { b.addEventListener('click', function () { st.saludo = b.dataset.v; pintarSaludo(); }); });
+  document.getElementById('seudonimo').addEventListener('input', function () {
+    pintarSaludo();
+    var v = valorNombre();
+    if (v) mostrarErrorNombre(false);
+    try { if (!v) sessionStorage.removeItem('kirco-seudonimo'); } catch (e) {}
+  });
+  document.querySelectorAll('#g-saludo .op').forEach(function (b) {
+    b.addEventListener('click', function () {
+      st.saludo = b.dataset.v;
+      pintarSaludo();
+      if (saludoValido(st.saludo)) mostrarErrorSaludo(false);
+    });
+  });
   document.querySelectorAll('#g-idea .op').forEach(function (b) { b.addEventListener('click', function () { st.idea = b.dataset.v; pintarIdea(); }); });
   document.getElementById('b-tema-ant').addEventListener('click', function () { st.tema = (st.tema - 1 + T.length) % T.length; pintarIdea(); });
   document.getElementById('b-tema-sig').addEventListener('click', function () { st.tema = (st.tema + 1) % T.length; pintarIdea(); });
+
+  try {
+    var ns = sessionStorage.getItem('kirco-seudonimo');
+    if (ns) document.getElementById('seudonimo').value = String(ns).trim().slice(0, 40);
+    var sg = sessionStorage.getItem('kirco-saludo');
+    if (sg === 'neutro') sg = 'otro';
+    if (saludoValido(sg)) st.saludo = sg;
+  } catch (e) {}
 
   pintarSaludo(); pintarDestinos(); pintarIdea();
 
@@ -149,10 +198,22 @@
 
   var cayendo = false;
   document.getElementById('b-empezar').addEventListener('click', function () {
-    if (cayendo) return; cayendo = true;
+    if (cayendo) return;
+    var s = valorNombre();
+    var malNombre = !s;
+    var malSaludo = !saludoValido(st.saludo);
+    mostrarErrorNombre(malNombre);
+    mostrarErrorSaludo(malSaludo);
+    if (malNombre) { document.getElementById('seudonimo').focus(); return; }
+    if (malSaludo) {
+      var primero = document.querySelector('#g-saludo .op');
+      if (primero) primero.focus();
+      return;
+    }
+    cayendo = true;
     try {
-      var s = nombre(); if (s && s !== 'tu seudónimo') sessionStorage.setItem('kirco-seudonimo', s);
-      sessionStorage.setItem('kirco-saludo', st.saludo || 'neutro');
+      sessionStorage.setItem('kirco-seudonimo', s);
+      sessionStorage.setItem('kirco-saludo', st.saludo);
       var dSel = bolsa.find(function (b) { return b.id === st.destino; });
       sessionStorage.setItem('kirco-destino-id', dSel ? dSel.id : '');
       var sal = !dSel ? '' : (dSel.saludo === 'querida' ? 'Querida ' + dSel.seudonimo + ':' : dSel.saludo === 'querido' ? 'Querido ' + dSel.seudonimo + ':' : 'Hola, ' + dSel.seudonimo + ':');

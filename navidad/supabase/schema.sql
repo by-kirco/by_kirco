@@ -19,12 +19,14 @@ create table if not exists cartas (
   abierta_at timestamptz,
   motivo text,
   creada_at timestamptz not null default now(),
-  acepto_18_privacidad_at timestamptz not null
+  acepto_18_privacidad_at timestamptz not null,
+  consiente_redes boolean not null default false
 );
 
 -- Añadidas después de la primera entrega (seguro reaplicar: no falla si ya existen).
 alter table cartas add column if not exists abierta_at timestamptz;
 alter table cartas add column if not exists motivo text;
+alter table cartas add column if not exists consiente_redes boolean not null default false;
 
 -- un correo solo puede tener una carta pendiente o aprobada a la vez
 create unique index if not exists ux_cartas_correo_activo

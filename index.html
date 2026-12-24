@@ -266,7 +266,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
       <nav style="display:flex;gap:28px;font-family:var(--font-mono);font-size:13px;letter-spacing:var(--track-mono);text-transform:uppercase">
         <!-- NAVIDAD 2026: temporal hasta el 23/12 -->
         <a href="/navidad/index.html" style="color:var(--kirco-yellow);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-paper)'" onmouseout="this.style.color='var(--kirco-yellow)'">Carta de Navidad</a>
-        <a href="#" id="nav-quiz" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Test de flores</a>
+        <a href="/quiz.html" id="nav-quiz" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Test de flores</a>
         <a href="/sobre-mi.html" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Sobre mí</a>
         <a href="/destinatarios.html" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Destinatarios</a>
         <a href="/blog.html" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Blog</a>
@@ -498,7 +498,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
   </div>
 </section>
 
-<!-- CALLEJERO EMOCIONAL · v5 (boceto de Pam, 24 nov 2026; aprobado por Sara). Texto: Ryan (copy), con la frase «serie original de by_kirco» validada por Oscar.
+<!-- CALLEJERO EMOCIONAL · v5 (boceto de Pam, 24 nov 2026; aprobado por by_kirco). Texto: Ryan (copy), con la frase «serie original de by_kirco» validada por Oscar.
      Mapa: SVG propio (uno horizontal para escritorio y otro vertical para móvil) que se traza al entrar en pantalla. -->
 <section id="callejero" style="position:relative;z-index:1;padding:40px clamp(20px,5vw,72px) 130px">
   <p class="callejero-rotulo" data-reveal><span class="callejero-marca">Callejero Emocional</span></p>
@@ -825,7 +825,6 @@ button{cursor:pointer;border:none;background:none;padding:0}
     if (lenis) lenis.start();
   }
 
-  if (q('#nav-quiz')) q('#nav-quiz').addEventListener('click', function(e) { e.preventDefault(); openQuiz(); });
   q('#btn-seal').addEventListener('click', openQuiz);
   q('#quiz-overlay').addEventListener('click', closeQuiz);
   q('#quiz-modal').addEventListener('click', function(e) { e.stopPropagation(); });

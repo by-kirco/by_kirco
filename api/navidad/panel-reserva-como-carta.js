@@ -66,15 +66,25 @@ module.exports = async function handler(req, res) {
       .single();
     if (errInsert) throw errInsert;
 
-    const { error: errUpdate } = await supabase
+    const { data: reservaMarcada, error: errUpdate } = await supabase
       .from('cartas_reserva')
       .update({ usada: true, usada_en_carta_id: insertada.id })
       .eq('id', reserva.id)
-      .eq('usada', false);
-    if (errUpdate) throw errUpdate;
+      .eq('usada', false)
+      .select('id')
+      .maybeSingle();
+    if (errUpdate && String(errUpdate.code) !== '23505') throw errUpdate;
+    if (errUpdate || !reservaMarcada) {
+      const { error: errBorra } = await supabase.from('cartas').delete().eq('id', insertada.id);
+      if (errBorra) throw errBorra;
+      return res.status(409).json({ error: 'Esa carta de reserva ya se ha usado.' });
+    }
 
     return res.status(200).json({ ok: true, id: insertada.id, correo });
   } catch (e) {
+    if (e && String(e.code) === '23505') {
+      return res.status(409).json({ error: 'Esa carta de reserva ya se ha usado.' });
+    }
     console.error('panel-reserva-como-carta.js', { name: e && e.name, message: e && e.message, code: e && e.code, details: e && e.details, hint: e && e.hint });
     return res.status(500).json({ error: 'No he podido añadir esa carta al buzón. Inténtalo de nuevo.' });
   }

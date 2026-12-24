@@ -4,12 +4,25 @@
 const { getSupabase } = require('./_supabase');
 
 const TOTAL = 100;
-const PLAZO_UTC = '2026-12-23T22:59:59Z'; // 23/12/2026 23:59 Europe/Madrid (CET, UTC+1)
+const PLAZO_UTC = '2026-12-24T13:00:00Z'; // 24/12/2026 14:00 Europe/Madrid (CET, UTC+1)
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Método no permitido.' });
+  }
+
+  /* Preview no tiene Supabase. La acción sigue abierta, con la misma forma que producción. */
+  if (process.env.VERCEL_ENV === 'preview') {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({
+      escritas: 0,
+      total: TOTAL,
+      cerrado: false,
+      cerradoPorLimite: false,
+      cerradoPorPlazo: false,
+      bolsa: []
+    });
   }
 
   try {

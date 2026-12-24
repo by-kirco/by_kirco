@@ -3,16 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="/navidad/fonts/DarumadropOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <title>Tu carta · Regala una carta por Navidad · by_kirco</title>
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="by_kirco">
+<meta property="og:title" content="Tu carta · Regala una carta por Navidad · by_kirco">
+<meta property="og:description" content="Escribe una carta a alguien que no conoces. El 25 de diciembre a las 00:00, te llega a tu correo la que alguien te ha escrito a ti. Gratis, hasta 100 cartas.">
+<meta property="og:url" content="https://www.bykirco.com/navidad/abrir.html">
+<meta property="og:image" content="https://www.bykirco.com/navidad/assets/og-navidad.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Regala una carta a un desconocido por Navidad.">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@by_kirco">
+<meta name="twitter:title" content="Tu carta · Regala una carta por Navidad · by_kirco">
+<meta name="twitter:description" content="Escribe una carta a alguien que no conoces. El 25 de diciembre a las 00:00, te llega a tu correo la que alguien te ha escrito a ti. Gratis, hasta 100 cartas.">
+<meta name="twitter:image" content="https://www.bykirco.com/navidad/assets/og-navidad.jpg">
 <link rel="stylesheet" href="/navidad/css/navidad.css">
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 </head>
 <body class="k-raiz sobre-oscuro k-oscuro">
 <style>
   .cifra { font-family: var(--font-mono); font-size: 44px; line-height: 1; color: #fff; letter-spacing: 0; }
   .unidad { font-family: var(--font-mono); font-size: 16px; line-height: 1.2; color: #fff; }
-  .sello-grande { width: 84px; height: 84px; border-radius: 50%; background: var(--k-papel); border: 2px solid var(--k-verde); box-shadow: 0 2px 6px rgba(46,43,37,.2); display: flex; align-items: center; justify-content: center; margin: 0 auto; }
   .p-nota-contador { font-size: 13px; color: var(--k-tinta-suave); text-align: right; margin: 0; }
   @media print {
     .k-header, .k-pie, #e-sellado, #e-antes, #e-camino, #e-no-encontrada, #e-error, #bloque-nota, #bloque-acciones, .copos { display: none !important; }
@@ -24,7 +40,7 @@
 
   <header class="k-header">
     <a href="/navidad/index.html" class="chip-volver">by_kirco</a>
-    <img src="/navidad/assets/img/logo_blanco.png" alt="by_kirco" style="height:40px">
+    <img src="/navidad/assets/img/logo_blanco.webp" width="54" height="40" alt="by_kirco" style="height:40px">
   </header>
 
   <main class="k-main" id="k-main">
@@ -57,28 +73,52 @@
       <span class="k-badge k-badge-verde">25/12/2026 · 00:00</span>
       <h1 class="daruma" style="margin:0;font-size:40px;line-height:1.1;color:#fff">Te ha llegado una carta</h1>
       <p style="margin:0;max-width:40ch;color:#fff">Alguien ha pensado en ti. Ábrela con calma.</p>
-      <button type="button" id="b-abrir-sobre" class="sello-grande" aria-label="Abrir tu carta">
-        <svg viewBox="334.6 345.9 410.8 388.1" width="46" height="46" aria-hidden="true" style="display:block"><path fill="#A1D66B" d="M445.42,365.74c-63.67-2.15-139.75,78.26-99.69,140.24,12.95,20.02,33.63,34.41,55.3,44.82-2.91,1.89-5.63,3.78-8.02,5.59-18.12,13.78-34.28,32.49-38.3,55.57-12.11,69.62,78.82,133.9,141.52,120.27,28.18-6.12,50.24-26.73,65.23-50.58,12.94,12.53,27.87,22.81,45.17,28.98,32.45,11.57,68.04,5.5,94.52-16.66,25.79-21.58,50.21-55.51,42.97-90.83-6.97-34-38.03-57.58-67.26-72.99,19.31-12.47,37.23-28.02,48.45-47.39,24.06-41.54.86-80.48-34.21-106.37-44.1-32.57-105.44-46.65-147.16-3.18-8.32,8.67-14.96,18.54-20.48,29.08C503.03,381.26,474.91,366.73,445.42,365.74ZM436.53,668.13c-18.39-20.26-25.55-43.53-7.45-66.11,9.51-11.86,22.24-20.08,35.23-27.76,12.29,21.52,32.55,39.06,55.47,48.3-.09.14-.2.27-.29.41l-.48.48c-.86,1.72-1.48,3.04-1.89,4.02-1.35,3.06-2.41,6.32-3.82,9.57-5.05,11.7-11.61,23.22-19.64,33.13-5.38,6.65-13.68,16.31-22.4,18.41C457.74,691.83,444.59,677,436.53,668.13ZM639.25,557.23c11.21,7.19,23.01,15.55,31.49,25.98,21.58,26.54,3.7,56.38-18.56,76.35-4.83,4.34-10.1,8.66-16.25,10.95-1.18.44-6.37.61-6.28.88-4.94-1.09-13.72-7.55-20.87-14.9-6.37-6.53-11.78-13.58-16.62-21.29-2.37-3.77-4.91-7.62-7.66-11.31,27.83-11.22,47.88-37.64,50.75-69.03C636.6,555.63,637.95,556.4,639.25,557.23ZM619.91,389.88c13.37.72,31.11,15.97,39.93,25.29,31.66,33.49-11.56,69.31-39.46,85.67-12.35-19.85-31-35.83-52.83-44.46,9.16-16.31,14.53-35.25,26.79-50.03C600.47,398.96,609.39,389.3,619.91,389.88ZM455.93,410.78c4.9,1.74,7.73,3.64,12.95,7.61,9.13,6.96,18,16.45,25.46,25.77,3.21,4.02,6.41,7.64,9.7,10.93-28.02,10.95-49.07,36.92-51.8,68.04-.11-.04-.1-.03,0,0,0,.01,0,.02,0,.03-10.34-3.6-19.81-7.34-28.37-12.52-25.23-15.27-31.5-37.59-15.2-63.26,9.39-14.78,24.28-33.02,42.31-36.86C452.92,410.11,454.41,410.24,455.93,410.78Z"/></svg>
+      <button type="button" id="b-abrir-sobre" class="sobre-abrir" aria-label="Abrir tu carta">
+        <span class="sobre-zona">
+          <span class="sobre" style="position:relative;display:block">
+            <span class="sobre-marco" style="display:block">
+              <span class="sobre-cuerpo" style="display:block">
+                <svg class="bolsillo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <path d="M0 0 L45 47 Q50 52 55 47 L100 0 L100 100 L0 100 Z" fill="#F7F1E3"></path>
+                  <path d="M0 0 L45 47 Q50 52 55 47 L100 0" fill="none" stroke="#2E2B25" stroke-opacity=".16" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+                  <path d="M0 100 L42 58 Q50 50 58 58 L100 100 Z" fill="#2E2B25" fill-opacity=".035" stroke="#2E2B25" stroke-opacity=".14" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+                </svg>
+                <span class="solapa">
+                  <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border-radius:22px 22px 0 0"><path class="solapa-cara" d="M0 2 Q0 0 3 0 L97 0 Q100 0 100 2 L58 88 Q50 102 42 88 Z" fill="#FBF8F0"></path></svg>
+                  <span class="sello" aria-hidden="true">
+                    <span class="sello-disco"><svg viewBox="334.6 345.9 410.8 388.1" width="38" height="38" aria-hidden="true" style="display:block"><path fill="#A1D66B" d="M445.42,365.74c-63.67-2.15-139.75,78.26-99.69,140.24,12.95,20.02,33.63,34.41,55.3,44.82-2.91,1.89-5.63,3.78-8.02,5.59-18.12,13.78-34.28,32.49-38.3,55.57-12.11,69.62,78.82,133.9,141.52,120.27,28.18-6.12,50.24-26.73,65.23-50.58,12.94,12.53,27.87,22.81,45.17,28.98,32.45,11.57,68.04,5.5,94.52-16.66,25.79-21.58,50.21-55.51,42.97-90.83-6.97-34-38.03-57.58-67.26-72.99,19.31-12.47,37.23-28.02,48.45-47.39,24.06-41.54.86-80.48-34.21-106.37-44.1-32.57-105.44-46.65-147.16-3.18-8.32,8.67-14.96,18.54-20.48,29.08C503.03,381.26,474.91,366.73,445.42,365.74ZM436.53,668.13c-18.39-20.26-25.55-43.53-7.45-66.11,9.51-11.86,22.24-20.08,35.23-27.76,12.29,21.52,32.55,39.06,55.47,48.3-.09.14-.2.27-.29.41l-.48.48c-.86,1.72-1.48,3.04-1.89,4.02-1.35,3.06-2.41,6.32-3.82,9.57-5.05,11.7-11.61,23.22-19.64,33.13-5.38,6.65-13.68,16.31-22.4,18.41C457.74,691.83,444.59,677,436.53,668.13ZM639.25,557.23c11.21,7.19,23.01,15.55,31.49,25.98,21.58,26.54,3.7,56.38-18.56,76.35-4.83,4.34-10.1,8.66-16.25,10.95-1.18.44-6.37.61-6.28.88-4.94-1.09-13.72-7.55-20.87-14.9-6.37-6.53-11.78-13.58-16.62-21.29-2.37-3.77-4.91-7.62-7.66-11.31,27.83-11.22,47.88-37.64,50.75-69.03C636.6,555.63,637.95,556.4,639.25,557.23ZM619.91,389.88c13.37.72,31.11,15.97,39.93,25.29,31.66,33.49-11.56,69.31-39.46,85.67-12.35-19.85-31-35.83-52.83-44.46,9.16-16.31,14.53-35.25,26.79-50.03C600.47,398.96,609.39,389.3,619.91,389.88ZM455.93,410.78c4.9,1.74,7.73,3.64,12.95,7.61,9.13,6.96,18,16.45,25.46,25.77,3.21,4.02,6.41,7.64,9.7,10.93-28.02,10.95-49.07,36.92-51.8,68.04-.11-.04-.1-.03,0,0,0,.01,0,.02,0,.03-10.34-3.6-19.81-7.34-28.37-12.52-25.23-15.27-31.5-37.59-15.2-63.26,9.39-14.78,24.28-33.02,42.31-36.86C452.92,410.11,454.41,410.24,455.93,410.78Z"/></svg></span>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </span>
+        </span>
       </button>
       <button type="button" id="b-abrir-texto" class="btn btn-carta">Abrir mi sobre</button>
     </section>
 
     <section id="e-abierta" style="display:none;flex-direction:column;gap:20px">
       <p class="etiqueta" style="margin:0;text-align:center;font-size:13px;color:#fff">Para ti, esta Navidad.</p>
-      <div class="hoja-papel hoja-entra" style="padding:26px 22px;display:flex;flex-direction:column;gap:4px">
-        <p id="p-saludo" class="manuscrita" style="margin:0 0 10px;font-size:24px;line-height:1.4"></p>
-        <p id="p-texto" class="manuscrita" style="margin:0;font-size:22px;line-height:1.5;white-space:pre-wrap"></p>
-        <p id="p-firma" class="manuscrita" style="margin:14px 0 0;font-size:22px;text-align:right"></p>
+      <div class="correo-aereo hoja-entra" id="k-carta-jpg">
+        <div class="papel beige" style="position:relative;overflow:hidden;padding:0">
+          <div aria-hidden="true" style="position:absolute;right:14px;bottom:12px;z-index:1;width:40px;height:40px;pointer-events:none"><svg viewBox="334.6 345.9 410.8 388.1" width="40" height="40" aria-hidden="true" style="display:block"><path fill="#A1D66B" d="M445.42,365.74c-63.67-2.15-139.75,78.26-99.69,140.24,12.95,20.02,33.63,34.41,55.3,44.82-2.91,1.89-5.63,3.78-8.02,5.59-18.12,13.78-34.28,32.49-38.3,55.57-12.11,69.62,78.82,133.9,141.52,120.27,28.18-6.12,50.24-26.73,65.23-50.58,12.94,12.53,27.87,22.81,45.17,28.98,32.45,11.57,68.04,5.5,94.52-16.66,25.79-21.58,50.21-55.51,42.97-90.83-6.97-34-38.03-57.58-67.26-72.99,19.31-12.47,37.23-28.02,48.45-47.39,24.06-41.54.86-80.48-34.21-106.37-44.1-32.57-105.44-46.65-147.16-3.18-8.32,8.67-14.96,18.54-20.48,29.08C503.03,381.26,474.91,366.73,445.42,365.74ZM436.53,668.13c-18.39-20.26-25.55-43.53-7.45-66.11,9.51-11.86,22.24-20.08,35.23-27.76,12.29,21.52,32.55,39.06,55.47,48.3-.09.14-.2.27-.29.41l-.48.48c-.86,1.72-1.48,3.04-1.89,4.02-1.35,3.06-2.41,6.32-3.82,9.57-5.05,11.7-11.61,23.22-19.64,33.13-5.38,6.65-13.68,16.31-22.4,18.41C457.74,691.83,444.59,677,436.53,668.13ZM639.25,557.23c11.21,7.19,23.01,15.55,31.49,25.98,21.58,26.54,3.7,56.38-18.56,76.35-4.83,4.34-10.1,8.66-16.25,10.95-1.18.44-6.37.61-6.28.88-4.94-1.09-13.72-7.55-20.87-14.9-6.37-6.53-11.78-13.58-16.62-21.29-2.37-3.77-4.91-7.62-7.66-11.31,27.83-11.22,47.88-37.64,50.75-69.03C636.6,555.63,637.95,556.4,639.25,557.23ZM619.91,389.88c13.37.72,31.11,15.97,39.93,25.29,31.66,33.49-11.56,69.31-39.46,85.67-12.35-19.85-31-35.83-52.83-44.46,9.16-16.31,14.53-35.25,26.79-50.03C600.47,398.96,609.39,389.3,619.91,389.88ZM455.93,410.78c4.9,1.74,7.73,3.64,12.95,7.61,9.13,6.96,18,16.45,25.46,25.77,3.21,4.02,6.41,7.64,9.7,10.93-28.02,10.95-49.07,36.92-51.8,68.04-.11-.04-.1-.03,0,0,0,.01,0,.02,0,.03-10.34-3.6-19.81-7.34-28.37-12.52-25.23-15.27-31.5-37.59-15.2-63.26,9.39-14.78,24.28-33.02,42.31-36.86C452.92,410.11,454.41,410.24,455.93,410.78Z"/></svg></div>
+          <div class="pautado" style="position:relative;padding:22px 20px 76px">
+            <p id="p-saludo" class="manuscrita" style="margin:0 0 0;font-size:24px;line-height:34px"></p>
+            <p id="p-texto" class="manuscrita" style="margin:0;font-size:22px;line-height:34px;white-space:pre-wrap"></p>
+            <p id="p-firma" class="manuscrita" style="margin:34px 0 0;font-size:22px;line-height:34px;text-align:right"></p>
+          </div>
+        </div>
       </div>
+      <p id="p-guardar-error" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span><span id="p-guardar-error-texto">No se ha podido guardar la imagen. Inténtalo de nuevo.</span></p>
       <p id="p-tambien-llego" style="display:none;margin:0;text-align:center;color:#fff;font-size:15px">Y la tuya también ha llegado esta noche a alguien.</p>
 
-      <div id="bloque-acciones" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
-        <button type="button" id="b-guardar" class="p-pill-like btn btn-claro">Guardar mi carta</button>
+      <div id="bloque-acciones" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center">
+        <button type="button" id="b-guardar" class="btn btn-carta">Guardar mi carta</button>
+        <button type="button" id="b-mostrar-gracias" class="btn btn-gracias">Dar las gracias</button>
         <a href="mailto:by.kirco@gmail.com?subject=Algo%20no%20est%C3%A1%20bien%20en%20mi%20carta" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--k-amarillo)">¿Hay algo en esta carta que no está bien? Avísanos</a>
       </div>
 
       <div id="bloque-nota" style="display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center">
-        <a href="#" id="b-mostrar-gracias" style="color:var(--k-amarillo);font-size:15px">Dar las gracias a quien te escribió</a>
 
         <div id="f-gracias" style="display:none;width:100%;max-width:440px;flex-direction:column;gap:10px;padding:18px 16px;border-radius:16px;background:var(--k-papel);text-align:left">
           <p id="p-gracias-intro" style="margin:0;font-size:14px;color:var(--k-tinta)"></p>
@@ -106,11 +146,19 @@
     <p style="margin:24px 0 0;text-align:center;font-size:13px;color:#fff">Escribo para ti sin conocerte.</p>
   </main>
 
-  <div data-k-pie data-nieve="si"></div>
+  <div data-k-pie>
+    <footer class="k-pie"><div class="k-pie-inner">
+      <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:4px">
+        <nav aria-label="Enlaces legales"><a href="/navidad/legal.html" style="display:inline-flex;align-items:center;min-height:44px">Política de privacidad</a><a href="/navidad/bases.html" style="display:inline-flex;align-items:center;min-height:44px;margin-left:16px">Bases del buzón</a></nav>
+        <p class="etiqueta" style="margin:0;font-size:13px;color:#fff">by_kirco · Escribo para ti sin conocerte</p>
+      </div>
+      <a href="/navidad/panel.html" aria-label="by_kirco" style="display:block;margin-left:auto"><img src="/navidad/assets/svg/logo_bk-neg2c_naranja.svg" alt="by_kirco"></a>
+    </div></footer>
+  </div>
 </div>
 
 <script src="/navidad/js/kirco-anim.js"></script>
-<script src="/navidad/js/filtro.js"></script>
+<script src="/navidad/js/carta-jpg.js"></script>
 <script>
 (function () {
   K.pintarCopos(document.getElementById('k-copos'));
@@ -162,7 +210,7 @@
       q('b-mostrar-gracias').style.display = 'none';
       q('p-gracias-ya').style.display = 'block';
     } else {
-      q('b-mostrar-gracias').style.display = 'inline';
+      q('b-mostrar-gracias').style.display = 'inline-flex';
       q('p-gracias-ya').style.display = 'none';
     }
 
@@ -198,7 +246,21 @@
   q('b-abrir-sobre').addEventListener('click', revelaCarta);
   q('b-abrir-texto').addEventListener('click', revelaCarta);
 
-  q('b-guardar').addEventListener('click', function () { window.print(); });
+  q('b-guardar').addEventListener('click', function () {
+    var err = q('p-guardar-error');
+    err.style.display = 'none';
+    if (!ultimoPintado || ultimoPintado.estado !== 'abierta' || typeof KCartaJpg === 'undefined') return;
+    q('b-guardar').disabled = true;
+    KCartaJpg.guardar({
+      saludoCarta: ultimoPintado.saludoCarta,
+      texto: ultimoPintado.texto,
+      firma: ultimoPintado.firma
+    }).catch(function () {
+      err.style.display = 'flex';
+    }).then(function () {
+      q('b-guardar').disabled = false;
+    });
+  });
 
   q('b-mostrar-gracias').addEventListener('click', function (e) {
     e.preventDefault();
@@ -215,8 +277,6 @@
     var errBox = q('p-gracias-error');
     errBox.style.display = 'none';
     if (!texto) { errBox.textContent = 'Escribe algo antes de enviar.'; errBox.style.display = 'flex'; return; }
-    var r = window.KFiltro ? KFiltro.revisa(texto) : { ok: true };
-    if (!r.ok) { errBox.textContent = 'Hay algo en tu nota que no puede ir. Revísala y vuelve a intentarlo.'; errBox.style.display = 'flex'; return; }
     q('b-enviar-gracias').setAttribute('aria-disabled', 'true');
     q('b-enviar-gracias').disabled = true;
     fetch('/api/navidad/nota', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token(), texto: texto }) })

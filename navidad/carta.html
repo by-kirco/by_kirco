@@ -3,11 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="/navidad/fonts/DarumadropOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <title>Escribe tu carta · Regala una carta por Navidad · by_kirco</title>
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="by_kirco">
+<meta property="og:title" content="Escribe tu carta · Regala una carta por Navidad · by_kirco">
+<meta property="og:description" content="Escribe una carta a alguien que no conoces. El 25 de diciembre a las 00:00, te llega a tu correo la que alguien te ha escrito a ti. Gratis, hasta 100 cartas.">
+<meta property="og:url" content="https://www.bykirco.com/navidad/carta.html">
+<meta property="og:image" content="https://www.bykirco.com/navidad/assets/og-navidad.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Regala una carta a un desconocido por Navidad.">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@by_kirco">
+<meta name="twitter:title" content="Escribe tu carta · Regala una carta por Navidad · by_kirco">
+<meta name="twitter:description" content="Escribe una carta a alguien que no conoces. El 25 de diciembre a las 00:00, te llega a tu correo la que alguien te ha escrito a ti. Gratis, hasta 100 cartas.">
+<meta name="twitter:image" content="https://www.bykirco.com/navidad/assets/og-navidad.jpg">
 <link rel="stylesheet" href="/navidad/css/navidad.css">
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 </head>
 <body class="k-raiz sobre-oscuro k-oscuro">
 <div class="k-pagina k-oscuro">
@@ -15,7 +32,7 @@
 
   <header class="k-header">
     <a href="/navidad/presentate.html" class="chip-volver">← Volver</a>
-    <img src="/navidad/assets/img/logo_blanco.png" alt="by_kirco" style="height:40px">
+    <img src="/navidad/assets/img/logo_blanco.webp" width="54" height="40" alt="by_kirco" style="height:40px">
   </header>
 
   <main class="k-main">
@@ -26,6 +43,15 @@
         <p style="margin:0;font-size:16px;color:#fff">Idea: <span id="p-tema"></span></p>
         <a href="/navidad/presentate.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:16px;color:var(--k-amarillo)">Cambiar</a>
       </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label for="nombre-carta" style="color:#fff">Tu nombre o seudónimo</label>
+        <input id="nombre-carta" class="campo" type="text" maxlength="40" readonly autocomplete="nickname" aria-describedby="consiente-ayuda" placeholder="Firmarás y te saludarán con él">
+        <p id="consiente-ayuda" style="margin:0;font-size:14px;color:#fff">Puede aparecer en las historias de by_kirco si marcas la casilla de abajo.</p>
+        <label for="consiente-redes" style="display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:6px 0;cursor:pointer;font-size:15px;color:#fff">
+          <input type="checkbox" id="consiente-redes" style="flex:0 0 24px;width:24px;height:24px;margin-top:2px;accent-color:var(--k-verde-deep)">
+          <span>Acepto que mi nombre o seudónimo (solo eso) aparezca en las historias y reels de by_kirco de esta acción.</span>
+        </label>
+      </div>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:16px">
@@ -34,26 +60,25 @@
         <div class="correo-aereo"><div class="papel beige" style="position:relative;overflow:hidden;padding:0">
           <div aria-hidden="true" style="position:absolute;right:14px;bottom:12px;z-index:1;width:40px;height:40px;pointer-events:none"><svg viewBox="334.6 345.9 410.8 388.1" width="40" height="40" aria-hidden="true" style="display:block"><path fill="#A1D66B" d="M445.42,365.74c-63.67-2.15-139.75,78.26-99.69,140.24,12.95,20.02,33.63,34.41,55.3,44.82-2.91,1.89-5.63,3.78-8.02,5.59-18.12,13.78-34.28,32.49-38.3,55.57-12.11,69.62,78.82,133.9,141.52,120.27,28.18-6.12,50.24-26.73,65.23-50.58,12.94,12.53,27.87,22.81,45.17,28.98,32.45,11.57,68.04,5.5,94.52-16.66,25.79-21.58,50.21-55.51,42.97-90.83-6.97-34-38.03-57.58-67.26-72.99,19.31-12.47,37.23-28.02,48.45-47.39,24.06-41.54.86-80.48-34.21-106.37-44.1-32.57-105.44-46.65-147.16-3.18-8.32,8.67-14.96,18.54-20.48,29.08C503.03,381.26,474.91,366.73,445.42,365.74ZM436.53,668.13c-18.39-20.26-25.55-43.53-7.45-66.11,9.51-11.86,22.24-20.08,35.23-27.76,12.29,21.52,32.55,39.06,55.47,48.3-.09.14-.2.27-.29.41l-.48.48c-.86,1.72-1.48,3.04-1.89,4.02-1.35,3.06-2.41,6.32-3.82,9.57-5.05,11.7-11.61,23.22-19.64,33.13-5.38,6.65-13.68,16.31-22.4,18.41C457.74,691.83,444.59,677,436.53,668.13ZM639.25,557.23c11.21,7.19,23.01,15.55,31.49,25.98,21.58,26.54,3.7,56.38-18.56,76.35-4.83,4.34-10.1,8.66-16.25,10.95-1.18.44-6.37.61-6.28.88-4.94-1.09-13.72-7.55-20.87-14.9-6.37-6.53-11.78-13.58-16.62-21.29-2.37-3.77-4.91-7.62-7.66-11.31,27.83-11.22,47.88-37.64,50.75-69.03C636.6,555.63,637.95,556.4,639.25,557.23ZM619.91,389.88c13.37.72,31.11,15.97,39.93,25.29,31.66,33.49-11.56,69.31-39.46,85.67-12.35-19.85-31-35.83-52.83-44.46,9.16-16.31,14.53-35.25,26.79-50.03C600.47,398.96,609.39,389.3,619.91,389.88ZM455.93,410.78c4.9,1.74,7.73,3.64,12.95,7.61,9.13,6.96,18,16.45,25.46,25.77,3.21,4.02,6.41,7.64,9.7,10.93-28.02,10.95-49.07,36.92-51.8,68.04-.11-.04-.1-.03,0,0,0,.01,0,.02,0,.03-10.34-3.6-19.81-7.34-28.37-12.52-25.23-15.27-31.5-37.59-15.2-63.26,9.39-14.78,24.28-33.02,42.31-36.86C452.92,410.11,454.41,410.24,455.93,410.78Z"/></svg></div>
 
-          <div id="aviso" role="alert" style="display:none;position:sticky;top:0;z-index:2;gap:10px;align-items:flex-start;padding:12px 16px;border-bottom:2px solid rgba(46,43,37,.12)">
-            <span aria-hidden="true" class="icono-error">!</span>
-            <p style="margin:0;font-size:15px"><strong>Hay una palabra que no puede ir en la carta.</strong> Te la he marcado: <span class="detectado" id="p-detectado">[palabra]</span>. Cámbiala y seguimos.</p>
-          </div>
-
           <div class="pautado" style="position:relative;padding:22px 20px 76px">
             <p id="p-saludo-destino" class="manuscrita" style="display:none;margin:0 0 4px;font-size:24px;line-height:34px"></p>
             <p id="p-saludo-hueco" style="margin:0 0 8px;line-height:34px"><span class="hueco-saludo" title="Lo pongo yo al entregarla">Su saludo y su nombre</span></p>
             <label for="texto" class="k-visually-hidden">Tu carta</label>
-            <textarea id="texto" rows="5" aria-describedby="contador aviso" placeholder="No sabes quién la va a leer, así que escribe sin dar nada por hecho: ni cómo es, ni cómo le ha ido el año. Empieza por algo concreto: dónde estás, qué ves, qué te gustaría contarle." class="manuscrita" style="width:100%;box-sizing:border-box;min-height:170px;resize:none;overflow:hidden;border:0;padding:0;background:transparent;font-size:22px;line-height:34px;color:var(--k-tinta)"></textarea>
+            <textarea id="texto" rows="5" aria-describedby="contador" placeholder="No sabes quién la va a leer, así que escribe sin dar nada por hecho: ni cómo es, ni cómo le ha ido el año. Empieza por algo concreto: dónde estás, qué ves, qué te gustaría contarle." class="manuscrita" style="width:100%;box-sizing:border-box;min-height:170px;resize:none;overflow:hidden;border:0;padding:0;background:transparent;font-size:22px;line-height:34px;color:var(--k-tinta)"></textarea>
             <p class="manuscrita" style="margin:0;font-size:22px;line-height:34px;text-align:right">— <span id="p-firma">Lunes de lluvia</span></p>
           </div>
         </div></div>
       </div>
 
       <div class="destacado">
-        <p>Alguien va a abrir esta carta con ganas. Por eso las palabras que pueden herir se quedan fuera. <a href="/navidad/legal.html" style="color:var(--k-naranja-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px">Cómo cuidamos tus datos</a></p>
+        <p>Todas las cartas se revisan antes de enviarse. Cómo cuido tus datos. <a href="/navidad/legal.html" style="color:var(--k-naranja-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px">Mira mi política aquí</a> <a href="/navidad/bases.html" style="color:var(--k-naranja-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px">Bases del buzón</a></p>
       </div>
 
-      <p id="p-corta" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span>Escribe un poquito más: hacen falta al menos 80 caracteres y llevas <span id="p-cuenta">0</span>.</p>
+      <p id="p-falta-identidad" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span><span>Falta tu nombre o el saludo. <a href="/navidad/presentate.html">Vuelve al paso 1</a> para completarlo; tu carta no se pierde.</span></p>
+
+      <p id="p-contador" style="margin:0;font-size:14px;color:#fff;text-align:right"><span id="p-cuenta">0</span> caracteres</p>
+      <p id="p-corta" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span>Escribe un poquito más: hacen falta al menos 80 caracteres y llevas <span id="p-cuenta-corta">0</span>.</p>
+      <p id="p-larga" role="alert" class="aviso-error" style="display:none;margin:0;background:var(--k-papel)"><span aria-hidden="true" class="icono-error">!</span><span id="p-larga-texto"></span></p>
 
       <button type="button" id="b-cerrar" class="btn btn-carta" style="width:100%">Cerrar el sobre</button>
       <a class="ir" href="/navidad/enviar.html" tabindex="-1" aria-hidden="true" style="display:none">Enviar</a>
@@ -64,7 +89,6 @@
 </div>
 
 <script src="/navidad/js/kirco-anim.js"></script>
-<script src="/navidad/js/filtro.js"></script>
 <script>
 (function () {
   K.pintarCopos(document.getElementById('k-copos'));
@@ -84,9 +108,31 @@
 
   var firma = ''; try { firma = (sessionStorage.getItem('kirco-seudonimo') || '').trim(); } catch (e) {}
   document.getElementById('p-firma').textContent = firma || 'Lunes de lluvia';
+  var nombreCarta = document.getElementById('nombre-carta');
+  var casillaRedes = document.getElementById('consiente-redes');
+  if (nombreCarta) nombreCarta.value = firma;
+  function guardarCasillaRedes() {
+    try {
+      if (casillaRedes && casillaRedes.checked) sessionStorage.setItem('kirco-consiente-redes', '1');
+      else sessionStorage.removeItem('kirco-consiente-redes');
+    } catch (e) {}
+  }
+  try { if (casillaRedes) casillaRedes.checked = sessionStorage.getItem('kirco-consiente-redes') === '1'; } catch (e) {}
+  if (casillaRedes) casillaRedes.addEventListener('change', guardarCasillaRedes);
+
+  function identidadOk() {
+    var seud = '', sal = '';
+    try {
+      seud = (sessionStorage.getItem('kirco-seudonimo') || '').trim();
+      sal = (sessionStorage.getItem('kirco-saludo') || '').trim();
+    } catch (e) {}
+    if (sal === 'neutro') sal = 'otro';
+    return !!(seud && (sal === 'querido' || sal === 'querida' || sal === 'otro'));
+  }
+  document.getElementById('p-falta-identidad').style.display = identidadOk() ? 'none' : 'flex';
 
   var ta = document.getElementById('texto');
-  var ofensiva = false, intento = false;
+  var intento = false;
 
   try { ta.value = sessionStorage.getItem('kirco-texto') || ''; } catch (e) {}
 
@@ -95,13 +141,11 @@
     var texto = ta.value || '';
     var cuenta = texto.length;
     document.getElementById('p-cuenta').textContent = cuenta;
+    document.getElementById('p-cuenta-corta').textContent = cuenta;
     document.getElementById('p-corta').style.display = (intento && cuenta < 80) ? 'flex' : 'none';
+    document.getElementById('p-larga-texto').textContent = 'Tu carta es demasiado larga: máximo 3000 caracteres (llevas ' + cuenta + ').';
+    document.getElementById('p-larga').style.display = cuenta > 3000 ? 'flex' : 'none';
 
-    var r = KFiltro.revisa(texto);
-    ofensiva = !r.ok;
-    document.getElementById('aviso').style.display = ofensiva ? 'flex' : 'none';
-    document.getElementById('p-detectado').textContent = ofensiva ? (r.coincidencias[0] ? r.coincidencias[0].texto : (r.hallazgos[0] ? r.hallazgos[0].patron : '')) : '[palabra]';
-    document.getElementById('b-cerrar').setAttribute('aria-disabled', ofensiva ? 'true' : 'false');
     try { sessionStorage.setItem('kirco-texto', texto); } catch (e) {}
   }
 
@@ -122,9 +166,9 @@
   }
 
   document.getElementById('b-cerrar').addEventListener('click', function () {
-    if (ofensiva || cayendo) return;
+    if (cayendo) return;
     var cuenta = (ta.value || '').length;
-    if (cuenta < 80) { intento = true; pintar(); return; }
+    if (cuenta < 80 || cuenta > 3000) { intento = true; pintar(); return; }
     cayendo = true;
     cae(function () { var a = document.querySelector('a.ir'); if (a) a.click(); });
   });

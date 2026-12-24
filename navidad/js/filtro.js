@@ -3,7 +3,7 @@
    Dos pasadas: coincidencia exacta (con o sin acentos) y una pasada "difusa" que normaliza
    separadores (puntos, guiones, espacios sueltos entre letras) y sustituciones tipo leetspeak
    (g1l1p0ll4s, p.u.t.a...) para pillar variantes mal escritas a propósito.
-   MVP: la lista de palabras es una base razonable, no exhaustiva — revisar y ampliar con Sara antes de lanzar.
+   MVP: la lista de palabras es una base razonable, no exhaustiva — revisar y ampliar con by_kirco antes de lanzar.
    No se guarda nunca lo que detecta; solo se usa para bloquear "Cerrar el sobre" en el navegador. */
 var KFiltro = (function () {
   var RE_URL = /\b((https?:\/\/|www\.)[^\s]+|[a-z0-9-]+\.(com|es|net|org|io|co|me|gg|app)\b[^\s]*)/gi;
