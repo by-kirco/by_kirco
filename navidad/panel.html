@@ -110,7 +110,7 @@
         <div id="p-kirco-relleno"></div>
         <hr style="width:100%;border:none;border-top:2px dashed var(--k-tinta-suave);margin:4px 0">
         <button type="button" id="p-repartir" class="p-pill p-naranja">Mandar cartas para el 25 (programadas)</button>
-        <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Empareja las cartas aprobadas. Los correos de entrega, también los de las reservas ya asignadas, salen al pulsar este botón a partir del 25/12 a las 00:00 (hora de Madrid).</p>
+        <p style="margin:0;font-size:13px;color:var(--k-tinta-suave)">Empareja las cartas aprobadas. Los correos de entrega, también los de las reservas ya asignadas, se programan en Resend para el 25/12 a las 00:00 (hora de Madrid). Si pulsas después de esa hora, salen al momento.</p>
         <div id="p-reparto-aviso" style="display:none;flex-direction:column;gap:8px"></div>
       </aside>
     </div>
@@ -369,7 +369,7 @@
         var select = art.querySelector('.p-reserva-select');
         var reservaId = select ? select.value : '';
         if (!reservaId) { alert('Elige primero qué carta de reserva quieres mandarle.'); return; }
-        if (!confirm('Se asigna ahora, pero el correo no sale hasta que pulses «Mandar cartas para el 25» a partir del 25/12 a las 00:00.')) return;
+        if (!confirm('Se asigna ahora. El correo se programa al pulsar «Mandar cartas para el 25», para el 25/12 a las 00:00.')) return;
         var id = art.getAttribute('data-id');
         art.querySelectorAll('button, select').forEach(function (x) { x.disabled = true; });
         api('panel-asignar-reserva', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, reservaId: reservaId }) })
@@ -528,7 +528,7 @@
   function resumenReparto(body) {
     var lineas = [
       'Emparejadas: ' + (body.emparejadas || 0),
-      'Enviados: ' + (body.enviados || 0),
+      (body.programado ? 'Programados: ' : 'Enviados: ') + (body.enviados || 0),
       'Fallidos: ' + (body.fallidos || 0),
       'Pendientes: ' + (body.enviosPendientes || 0),
       'Sin destinatario: ' + nombresDe(body.cartasSinDestinatario),
@@ -540,7 +540,7 @@
   }
 
   document.getElementById('p-repartir').addEventListener('click', function () {
-    if (!confirm('¿Repartir ahora? Se emparejan las cartas. Los correos se envían al pulsar Repartir a partir del 25/12 a las 00:00 (hora de Madrid).')) return;
+    if (!confirm('¿Repartir ahora? Se emparejan las cartas. Los correos de entrega quedan programados en Resend para el 25/12 a las 00:00 (hora de Madrid). Si ya es esa hora, salen al momento.')) return;
     var b = document.getElementById('p-repartir');
     b.disabled = true;
     api('panel-repartir', { method: 'POST' }).then(function (res) {

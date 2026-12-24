@@ -1,8 +1,8 @@
 /* POST /api/navidad/panel-asignar-reserva — solo con sesión de Sara.
    body: { id (carta aprobada), reservaId (cartas_reserva) }
    Asigna a mano una carta de reserva. No envía el correo: enviada_25_at se queda
-   en null (pendiente). El envío lo hace panel-repartir a partir del 25/12 00:00
-   (hora de Madrid). Ver _fechas.js. */
+   en null (pendiente). El envío o la programación en Resend lo hace
+   panel-repartir. Ver _fechas.js. */
 const { requiereSesion } = require('./_auth');
 const { getSupabase } = require('./_supabase');
 const { ahoraEsDia25, objetivoEfectivo } = require('./_fechas');

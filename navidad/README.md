@@ -38,24 +38,28 @@ destino elegido ya no está libre, esa carta pasa al azar en vez de parar el rep
 recibe la suya ni dos cartas. Si sobran cartas sin destinatario, o personas sin carta, el
 panel las muestra: las segundas se resuelven asignando una reserva a mano.
 
-Emparejar no envía correos. Los correos de entrega (cartas emparejadas y reservas ya
-asignadas con `enviada_25_at` vacío) salen solo si ya es 25/12 a las 00:00 (hora de Madrid),
-de uno en uno. Si un envío falla, esa carta sigue pendiente para el siguiente clic. Antes
-de esa hora, `/navidad/abrir.html` responde `estado: 'antes'` aunque ya haya una carta
-asignada: no se abre nada y no se marca `abierta_at`.
+Al pulsar el botón, los correos de entrega (cartas emparejadas y reservas ya
+asignadas con `enviada_25_at` vacío) se programan en Resend con `scheduled_at`
+para el 25/12 a las 00:00 (hora de Madrid), de uno en uno. Si ya es esa hora,
+salen al momento. Si Resend responde ok, se marca `enviada_25_at` para no
+duplicar. Si un envío falla, esa carta sigue pendiente para el siguiente clic.
+Antes de esa hora, `/navidad/abrir.html` responde `estado: 'antes'` aunque ya
+haya una carta asignada o un correo programado: no se abre nada y no se marca
+`abierta_at`.
 
 Para adelantar esa fecha en local o en un deploy de preview, la variable
 `NAVIDAD_APERTURA_PRUEBAS` (fecha ISO) se lee solo si `VERCEL_ENV` no es `production`.
 En producción se ignora. No está creada en Vercel: si hace falta en Preview, se pone a mano.
 
-Sigue sin haber un cron que pulse Repartir solo a las 00:00. Hay que entrar al panel.
+Sigue sin haber un cron que pulse Repartir. Hay que entrar al panel; Resend
+entrega después los correos programados a las 00:00.
 
 ### Asignar una carta de reserva a mano (botón en cada tarjeta de "Ya aprobadas")
 
 Sara elige una reserva sin usar y pulsa «Asignar (se envía el 25)». Se guarda
 `recibe_reserva_id` y la reserva queda `usada`, pero `enviada_25_at` sigue vacío y no
 sale ningún correo. La tarjeta muestra «Reserva asignada · se envía el 25» hasta que
-Repartir, ya en esa fecha, mande el email. En `/navidad/abrir.html` no se ve antes del 25.
+Repartir programe o mande el email. En `/navidad/abrir.html` no se ve antes del 25.
 
 ### Añadir una carta de reserva como "carta de Kirco" (aside "Fechas y acciones")
 

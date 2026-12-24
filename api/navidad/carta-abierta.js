@@ -64,8 +64,9 @@ module.exports = async function handler(req, res) {
     }
     if (!d) return res.status(404).json({ estado: 'no_encontrada' });
 
-    /* Antes del 25 solo se abre si el correo de entrega ya salió (enviada_25_at). */
-    if (!ahoraEsDia25() && !d.enviada_25_at) {
+    /* Antes del 25 la carta no se abre: enviada_25_at puede significar solo
+       que el correo quedó programado en Resend, no que ya haya llegado. */
+    if (!ahoraEsDia25()) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ estado: 'antes', objetivo: new Date(objetivoEfectivo()).toISOString() });
     }

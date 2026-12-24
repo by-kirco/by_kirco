@@ -3,16 +3,23 @@
    luego el resto al azar, sin autoasignaciones ni dos cartas para la misma persona.
    Quien recibió una reserva también puede ser remitente, para que su carta no se
    quede sin destinatario. No marca enviada_25_at.
-   Fase B: a partir del 25/12 00:00 (hora de Madrid) envía los correos pendientes,
-   incluidos los de reserva. Si el envío falla, la carta sigue pendiente. */
+   Fase B: envía o programa en Resend los correos pendientes, incluidos los de
+   reserva. Antes del 25/12 00:00 (hora de Madrid) se programan con scheduled_at;
+   a partir de esa hora salen al momento. Si Resend no responde ok, la carta
+   sigue pendiente. */
 const { requiereSesion } = require('./_auth');
 const { getSupabase } = require('./_supabase');
 const { enviaEmail } = require('./_resend');
 const { plantillaEntrega } = require('./_emailTemplates');
-const { ahoraEsDia25 } = require('./_fechas');
+const { ahoraEsDia25, objetivoEfectivo } = require('./_fechas');
 
-const PAUSA_MS = 250;
-const MENSAJE_ANTES = 'Los correos se enviarán al pulsar Repartir a partir del 25/12 00:00';
+let PAUSA_MS = 600; // ~1,7 req/s: el plan gratuito de Resend suele limitar a 2 req/s.
+const MENSAJE_PROGRAMADO = 'Los correos quedaron programados en Resend para el 25/12 a las 00:00.';
+
+function isoUtc(ms) {
+  const iso = new Date(ms).toISOString();
+  return iso.endsWith('.000Z') ? iso.slice(0, -5) + 'Z' : iso;
+}
 
 function conflictoUnico(error) {
   return !!(error && String(error.code) === '23505');
@@ -159,44 +166,46 @@ module.exports = async function handler(req, res) {
     let enviados = 0;
     let fallidos = 0;
     const errores = [];
-    if (ahoraEsDia25()) {
-      for (let i = 0; i < pendientes.length; i++) {
-        if (i > 0) await pausa(PAUSA_MS);
-        const carta = pendientes[i];
-        const enlaceCarta = `https://www.bykirco.com/navidad/abrir.html?t=${carta.token}`;
-        const plantilla = plantillaEntrega({
-          seudonimo: carta.seudonimo,
-          enlaceCarta,
-          bloqueSiAprobada: tienenReceptor.has(carta.id)
-        });
-        let envio;
-        try {
-          envio = await enviaEmail({ to: carta.correo, subject: plantilla.subject, html: plantilla.html });
-        } catch (e) {
-          envio = { ok: false, error: e && e.message };
-        }
-        if (!envio || !envio.ok) {
-          fallidos += 1;
-          const detalle = (envio && envio.error) || 'No se pudo enviar el correo.';
-          errores.push(String(detalle));
-          console.error('panel-repartir.js: email no enviado', detalle);
-          continue;
-        }
-        try {
-          const marcado = await supabase
-            .from('cartas')
-            .update({ enviada_25_at: new Date().toISOString() })
-            .eq('id', carta.id)
-            .is('enviada_25_at', null)
-            .select('id')
-            .maybeSingle();
-          if (marcado.error) throw marcado.error;
-          if (marcado.data) enviados += 1;
-        } catch (e) {
-          fallidos += 1;
-          errores.push(String((e && e.message) || 'No se pudo marcar el envío.'));
-          console.error('panel-repartir.js: no se pudo marcar enviada_25_at', e && e.message);
-        }
+    const programar = !ahoraEsDia25();
+    const scheduledAt = programar ? isoUtc(objetivoEfectivo()) : undefined;
+    for (let i = 0; i < pendientes.length; i++) {
+      if (i > 0) await pausa(PAUSA_MS);
+      const carta = pendientes[i];
+      const enlaceCarta = `https://www.bykirco.com/navidad/abrir.html?t=${carta.token}`;
+      const plantilla = plantillaEntrega({
+        seudonimo: carta.seudonimo,
+        enlaceCarta,
+        bloqueSiAprobada: tienenReceptor.has(carta.id)
+      });
+      let envio;
+      try {
+        const payload = { to: carta.correo, subject: plantilla.subject, html: plantilla.html };
+        if (scheduledAt) payload.scheduledAt = scheduledAt;
+        envio = await enviaEmail(payload);
+      } catch (e) {
+        envio = { ok: false, error: e && e.message };
+      }
+      if (!envio || !envio.ok) {
+        fallidos += 1;
+        const detalle = (envio && envio.error) || 'No se pudo enviar el correo.';
+        errores.push(String(detalle));
+        console.error('panel-repartir.js: email no enviado', detalle);
+        continue;
+      }
+      try {
+        const marcado = await supabase
+          .from('cartas')
+          .update({ enviada_25_at: new Date().toISOString() })
+          .eq('id', carta.id)
+          .is('enviada_25_at', null)
+          .select('id')
+          .maybeSingle();
+        if (marcado.error) throw marcado.error;
+        if (marcado.data) enviados += 1;
+      } catch (e) {
+        fallidos += 1;
+        errores.push(String((e && e.message) || 'No se pudo marcar el envío.'));
+        console.error('panel-repartir.js: no se pudo marcar enviada_25_at', e && e.message);
       }
     }
 
@@ -210,9 +219,10 @@ module.exports = async function handler(req, res) {
       enviados,
       fallidos,
       errores,
-      enviosPendientes
+      enviosPendientes,
+      programado: programar
     };
-    if (!ahoraEsDia25()) cuerpo.mensaje = MENSAJE_ANTES;
+    if (programar) cuerpo.mensaje = MENSAJE_PROGRAMADO;
     return res.status(200).json(cuerpo);
   } catch (e) {
     if (conflictoUnico(e)) {
@@ -222,3 +232,18 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'No he podido repartir las cartas. Inténtalo de nuevo.' });
   }
 };
+
+function setPausaMsForTests(ms) {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('setPausaMsForTests no está disponible en producción.');
+  }
+  PAUSA_MS = ms;
+}
+
+function resetPausaMsForTests() {
+  if (process.env.NODE_ENV === 'production') return;
+  PAUSA_MS = 600;
+}
+
+module.exports.setPausaMsForTests = setPausaMsForTests;
+module.exports.resetPausaMsForTests = resetPausaMsForTests;
