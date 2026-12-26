@@ -10,7 +10,8 @@
 <link rel="icon" href="assets/favicon.png">
 <link href="assets/fonts/fonts-kirco.css" rel="stylesheet">
 <link href="assets/kirco-menu.css" rel="stylesheet">
-<link rel="preload" href="assets/hero/01-tren.webp" as="image">
+<link rel="preload" href="assets/hero/enero-2027-desktop.webp" as="image" media="(min-width: 960px)">
+<link rel="preload" href="assets/hero/enero-2027-mobile.webp" as="image" media="(max-width: 959px)">
 <!-- Lottie primero: el loader comprueba window.lottie cuando GSAP/Lenis ya están listos -->
 <script src="assets/vendor/lottie-5.12.2.min.js" defer></script>
 <script src="assets/vendor/gsap-3.12.5.min.js" defer></script>
@@ -198,6 +199,27 @@ button{cursor:pointer;border:none;background:none;padding:0}
 @media (prefers-reduced-motion:reduce){#sello-flotante,#sello-flotante.is-oculto{transition:none}}
 /* Sin JS: el hueco bajo la tarjeta (130 px) siempre supera al sello (72 px + hasta 32 px de margen), así ninguna polaroid queda atrapada bajo él */
 #callejero{padding-bottom:max(130px,calc(72px + clamp(16px,3vw,32px) + 24px)) !important}
+/* Hero enero 2027: foto de papel a sangre, titular breve y CTA al Callejero */
+.hero-foto{position:absolute;inset:0;z-index:1;display:block}
+.hero-foto img{width:100%;height:100%;object-fit:cover;object-position:right bottom;display:block}
+#hero header{color:var(--kirco-ink)}
+#hero header nav a.hero-nav-link{color:var(--kirco-ink);text-decoration:none;transition:color 180ms ease-out}
+#hero header nav a.hero-nav-link:hover,
+#hero header nav a.hero-nav-link:focus-visible{color:var(--kirco-orange-deep)}
+#hero header nav a.hero-nav-link:focus-visible{outline:2px dashed var(--kirco-orange-deep);outline-offset:4px}
+.hero-copy{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:96px clamp(20px,6vw,80px) 28vh;text-align:center;pointer-events:none}
+.hero-copy a{pointer-events:auto}
+.hero-copy h1{font-family:var(--font-display);font-weight:400;font-size:clamp(34px,4.6vw,68px);line-height:1.08;margin:0;color:#2E2B25;max-width:14.5em;text-wrap:balance}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;font-family:'OCR B Libre','Courier New',monospace;font-size:clamp(15px,1.3vw,18px);letter-spacing:.12em;text-transform:uppercase;color:#2E2B25;background:var(--kirco-green);border:2px solid var(--kirco-green);border-radius:999px;padding:14px 32px;min-height:48px;text-decoration:none;box-shadow:0 6px 18px rgba(46,43,37,.14);transition:transform 180ms ease-out,background 180ms ease-out,border-color 180ms ease-out}
+.hero-cta:hover{transform:translateY(-2px);background:var(--kirco-green-deep);border-color:var(--kirco-green-deep);color:var(--kirco-paper)}
+.hero-cta:focus-visible{outline:2px dashed var(--kirco-ink);outline-offset:4px}
+.hero-imaginando{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);z-index:5;margin:0;font-family:'OCR B Libre','Courier New',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(46,43,37,.62);background:rgba(247,241,227,.72);border:1px solid rgba(46,43,37,.14);border-radius:999px;padding:6px 12px;pointer-events:none}
+@media (max-width:959px){
+  .hero-copy{justify-content:flex-start;padding:22vh 22px 42vh}
+  .hero-copy h1{font-size:clamp(30px,8.2vw,42px);max-width:12.5em}
+  .hero-cta{margin-top:22px;width:auto;max-width:100%;padding:14px 20px;letter-spacing:.06em;font-size:14px;white-space:nowrap}
+  .hero-imaginando{bottom:clamp(18px,4vw,28px);left:16px}
+}
 @media (max-width:759px){
   .callejero-rotulo{margin-bottom:22px}
   .callejero-rotulo .callejero-marca{font-size:clamp(13px,4vw,17px);letter-spacing:.16em}
@@ -248,79 +270,31 @@ button{cursor:pointer;border:none;background:none;padding:0}
 
 <!-- HERO -->
 <section id="hero" style="position:relative;z-index:20;height:100vh;min-height:620px">
-  <div id="hero-page" style="position:absolute;inset:0;overflow:hidden;background:#1D2657;transform-origin:50% 0%;will-change:transform">
-    <!-- NAVIDAD 2026: fondo temporal azul estrellado con nieve, hasta el 23/12. Fotos originales comentadas debajo para restaurar. -->
-    <div aria-hidden="true" style="position:absolute;inset:0;z-index:1;background-image:radial-gradient(1.6px 1.6px at 10% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 24% 62%,#fff,transparent),radial-gradient(1.8px 1.8px at 38% 8%,#fff,transparent),radial-gradient(1.3px 1.3px at 52% 45%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 78%,#fff,transparent),radial-gradient(1.1px 1.1px at 78% 22%,#fff,transparent),radial-gradient(1.7px 1.7px at 88% 55%,#fff,transparent),radial-gradient(1.2px 1.2px at 6% 82%,#fff,transparent),radial-gradient(1.4px 1.4px at 46% 90%,#fff,transparent),radial-gradient(1.3px 1.3px at 94% 85%,#fff,transparent),radial-gradient(1.6px 1.6px at 30% 30%,#fff,transparent),radial-gradient(1.2px 1.2px at 72% 12%,#fff,transparent);opacity:0.6"></div>
-    <div id="hero-copos" aria-hidden="true" style="position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none"></div>
+  <div id="hero-page" style="position:absolute;inset:0;overflow:hidden;background:#F7F1E3;transform-origin:50% 0%;will-change:transform">
+    <picture class="hero-foto">
+      <source media="(max-width: 959px)" srcset="assets/hero/enero-2027-mobile.webp" type="image/webp" width="1080" height="1920">
+      <img src="assets/hero/enero-2027-desktop.webp" width="1920" height="1080" alt="Papel crema con luz de ventana y una cartita con lazo verde" fetchpriority="high">
+    </picture>
     <div id="hero-shade" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(46,43,37,0) 0%,rgba(46,43,37,0.7) 100%);opacity:0;pointer-events:none;z-index:6"></div>
-    <!--
-    <div class="slide" style="position:absolute;inset:0;opacity:1;z-index:1;will-change:opacity"><img class="kb" src="assets/hero/01-tren.webp" alt="Cartita naranja junto a la ventana de un tren, con luz de tarde" style="width:100%;height:100%;object-fit:cover;display:block;will-change:transform"></div>
-    <div class="slide" style="position:absolute;inset:0;opacity:0;z-index:0;will-change:opacity"><img class="kb" src="assets/hero/02-cafe.webp" alt="Cartita naranja en la mesa de un café" style="width:100%;height:100%;object-fit:cover;display:block;will-change:transform"></div>
-    <div class="slide" style="position:absolute;inset:0;opacity:0;z-index:0;will-change:opacity"><img class="kb" src="assets/hero/03-arte-simple.webp" alt="Cartita naranja colgada de una planta" style="width:100%;height:100%;object-fit:cover;display:block;will-change:transform"></div>
-    <div class="slide" style="position:absolute;inset:0;opacity:0;z-index:0;will-change:opacity"><img class="kb" src="assets/hero/04-obra-de-arte.webp" alt="Cartita naranja en un banco del parque" style="width:100%;height:100%;object-fit:cover;display:block;will-change:transform"></div>
-    <div style="position:absolute;inset:0;background:var(--kirco-orange-deep);opacity:0.5;pointer-events:none"></div>
-    -->
 
     <header style="position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px clamp(20px,4vw,48px)">
-      <img src="assets/logo-bykirco-contorno.svg" width="84" height="84" alt="by_kirco" style="height:84px;display:block;width:auto">
+      <img src="assets/logo-bykirco-tinta.svg" width="84" height="84" alt="by_kirco" style="height:84px;display:block;width:auto">
       <nav style="display:flex;gap:28px;font-family:var(--font-mono);font-size:13px;letter-spacing:var(--track-mono);text-transform:uppercase">
-        <!-- NAVIDAD 2026: temporal hasta el 23/12 -->
-        <a href="/navidad/index.html" style="color:var(--kirco-yellow);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-paper)'" onmouseout="this.style.color='var(--kirco-yellow)'">Carta de Navidad</a>
-        <a href="/quiz.html" id="nav-quiz" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Test de flores</a>
-        <a href="/sobre-mi.html" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Sobre mí</a>
-        <a href="/destinatarios.html" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Destinatarios</a>
-        <a href="/blog.html" style="color:var(--kirco-paper);text-decoration:none;transition:color 180ms ease-out" onmouseover="this.style.color='var(--kirco-yellow)'" onmouseout="this.style.color='var(--kirco-paper)'">Blog</a>
+        <a class="hero-nav-link" href="/navidad/index.html">Carta de Navidad</a>
+        <a class="hero-nav-link" href="/quiz.html" id="nav-quiz">Test de flores</a>
+        <a class="hero-nav-link" href="/sobre-mi.html">Sobre mí</a>
+        <a class="hero-nav-link" href="/destinatarios.html">Destinatarios</a>
+        <a class="hero-nav-link" href="/blog.html">Blog</a>
       </nav>
     </header>
 
-    <div style="position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 clamp(20px,5vw,72px);text-align:center">
-      <!-- NAVIDAD 2026: solo cambia el fondo (azul estrellado + nieve) y el botón (lleva a la campaña). El texto se queda como siempre. -->
-      <h1 aria-label="Queridos Desconocidos" style="font-family:var(--font-display);font-weight:400;font-size:clamp(52px,8.4vw,128px);line-height:0.98;margin:0;color:var(--kirco-paper);text-shadow:0 4px 30px rgba(46,43,37,0.4)">
-        <span style="display:block;white-space:nowrap"><span data-ch style="display:inline-block">Q</span><span data-ch style="display:inline-block">u</span><span data-ch style="display:inline-block">e</span><span data-ch style="display:inline-block">r</span><span data-ch style="display:inline-block">i</span><span data-ch style="display:inline-block">d</span><span data-ch style="display:inline-block">o</span><span data-ch style="display:inline-block">s</span></span>
-        <span style="display:block;white-space:nowrap"><span data-ch style="display:inline-block">D</span><span data-ch style="display:inline-block">e</span><span data-ch style="display:inline-block">s</span><span data-ch style="display:inline-block">c</span><span data-ch style="display:inline-block">o</span><span data-ch style="display:inline-block">n</span><span data-ch style="display:inline-block">o</span><span data-ch style="display:inline-block">c</span><span data-ch style="display:inline-block">i</span><span data-ch style="display:inline-block">d</span><span data-ch style="display:inline-block">o</span><span data-ch style="display:inline-block">s</span></span>
-      </h1>
-      <p data-hero-fade style="font-family:'OCR B Libre','Courier New',monospace;font-size:16px;line-height:1.5;color:var(--kirco-paper);margin:20px auto 0;max-width:56ch;text-shadow:0 2px 14px rgba(46,43,37,0.5)">A todos nos gusta que nos regalen algo en Navidad. Piensa en lo que sentirías si una mañana te llegara una carta de alguien que no sabe nada de ti, y que aun así te ha escrito. Ahora imagina que esa carta la escribes tú. Quizá para esa persona no ha sido su mejor año, o quizá sí; no lo sabes. Lo que sí sabes es que puedes alegrarle el día.</p>
-      <p data-hero-fade style="font-family:'OCR B Libre','Courier New',monospace;font-size:16px;line-height:1.5;color:var(--kirco-paper);margin:14px auto 0;max-width:56ch;text-shadow:0 2px 14px rgba(46,43,37,0.5)">Eso es lo que te propongo: un amigo invisible a base de cartas. Tú escribes a alguien que no conoces, y el 25 alguien que no te conoce te escribe a ti.</p>
-      <div data-hero-fade style="margin-top:24px">
-        <a id="btn-navidad-hero" href="/navidad/index.html" style="display:inline-block;font-family:'OCR B Libre','Courier New',monospace;font-size:24px;color:#fff;background:var(--kirco-green);border:2px solid var(--kirco-green);border-radius:999px;padding:14px 48px;text-decoration:none;transition:transform 180ms ease-out,filter 180ms ease-out" onmouseover="this.style.transform='translateY(-2px)';this.style.filter='brightness(1.05)'" onmouseout="this.style.transform='';this.style.filter=''">¿Te animas a escribir?</a>
-      </div>
-      <!-- <button id="btn-quiz-hero" style="font-family:'OCR B Libre','Courier New',monospace;font-size:24px;color:#fff;background:var(--kirco-green);border:2px solid var(--kirco-green);border-radius:999px;padding:14px 48px;transition:transform 180ms ease-out,filter 180ms ease-out" onmouseover="this.style.transform='translateY(-2px)';this.style.filter='brightness(1.05)'" onmouseout="this.style.transform='';this.style.filter=''">para ti</button> -->
+    <div class="hero-copy">
+      <h1 data-hero-fade>Que 2027 te encuentre con palabras bonitas cerca.</h1>
+      <a class="hero-cta" data-hero-fade href="#callejero">Ver el Callejero Emocional</a>
     </div>
+    <p class="hero-imaginando">Imaginando</p>
   </div>
 </section>
-<script>
-(function () {
-
-  function nieveHero() {
-    var box = document.getElementById('hero-copos');
-    var g = window.gsap;
-    if (!box || !g) return;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-    var src = ['/navidad/assets/svg/copo_1.svg', '/navidad/assets/svg/copo_2.svg', '/navidad/assets/svg/copo_3.svg', '/navidad/assets/svg/copo_4.svg', '/navidad/assets/svg/copo_5.svg'];
-    for (var i = 0; i < 28; i++) {
-      var im = document.createElement('img');
-      var s = 8 + ((i * 7) % 15);
-      im.src = src[i % 5]; im.alt = ''; im.width = s; im.height = s;
-      im.style.position = 'absolute'; im.style.left = '0'; im.style.top = '0';
-      im.style.opacity = (0.5 + ((i * 13) % 41) / 100).toFixed(2); im.style.willChange = 'transform';
-      box.appendChild(im);
-    }
-    Array.prototype.slice.call(box.querySelectorAll('img')).forEach(function (im) {
-      var s = im.width || 14;
-      var cae = function () {
-        g.set(im, { x: g.utils.random(0, box.clientWidth), y: -30, rotation: g.utils.random(0, 180) });
-        g.to(im, { y: box.clientHeight + 30, rotation: '+=' + g.utils.random(-120, 120), duration: g.utils.random(7, 14) * (22 / (s + 8)), ease: 'none', onComplete: cae });
-      };
-      g.set(im, { y: -40 });
-      g.delayedCall(g.utils.random(0, 8), cae);
-      g.to(im, { xPercent: g.utils.random(-120, 120), duration: g.utils.random(2.5, 4.5), ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    });
-  }
-  if (document.readyState === 'complete' || document.readyState === 'interactive') nieveHero();
-  else document.addEventListener('DOMContentLoaded', nieveHero);
-})();
-</script>
 
 <!-- DESDE 2021 / ESCRIBO PARA TI / SIN CONOCERTE -->
 <section id="phrase-section" style="position:relative;z-index:1;min-height:115vh;padding:70px 0 120px;overflow:hidden;display:flex;flex-direction:column;justify-content:center">
@@ -1004,6 +978,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
   function fallback() {
     var l = q('#loader');
     if (l) l.style.display = 'none';
+    qa('[data-hero-fade]').forEach(function(el) { el.style.opacity = '1'; el.style.transform = 'none'; });
   }
 
   // --- Loader ---
@@ -1044,16 +1019,18 @@ button{cursor:pointer;border:none;background:none;padding:0}
 
   function writeTitle(reduce) {
     var chars = qa('[data-ch]');
-    gsap.to(chars, {
-      // El recorte va con márgenes negativos y se quita al terminar: un clip-path de 0 recortaba la sombra
-      // difusa (text-shadow) de cada letra a su caja y se veía como una caja oscura detrás del título.
-      opacity: 1, y: 0, clipPath: 'inset(-60px -60% -60px -60px)',
-      duration: reduce ? 0.01 : 0.42, stagger: reduce ? 0 : 0.075, ease: 'power2.out', clearProps: 'clipPath'
-    });
-    if (!reduce) gsap.delayedCall(chars.length * 0.075 + 0.5, function() { startTremble(chars); });
+    if (chars.length) {
+      gsap.to(chars, {
+        // El recorte va con márgenes negativos y se quita al terminar: un clip-path de 0 recortaba la sombra
+        // difusa (text-shadow) de cada letra a su caja y se veía como una caja oscura detrás del título.
+        opacity: 1, y: 0, clipPath: 'inset(-60px -60% -60px -60px)',
+        duration: reduce ? 0.01 : 0.42, stagger: reduce ? 0 : 0.075, ease: 'power2.out', clearProps: 'clipPath'
+      });
+      if (!reduce) gsap.delayedCall(chars.length * 0.075 + 0.5, function() { startTremble(chars); });
+    }
     gsap.to(qa('[data-hero-fade]'), {
       opacity: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out',
-      delay: reduce ? 0 : chars.length * 0.075 + 0.1
+      delay: reduce ? 0 : (chars.length ? chars.length * 0.075 + 0.1 : 0.05)
     });
   }
 
