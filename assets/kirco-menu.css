@@ -27,7 +27,7 @@ html.kc-menu-open #kirco-cursor { opacity: 0 !important; visibility: hidden !imp
     -webkit-tap-highlight-color: transparent;
   }
   /* Portada: hero de papel claro (enero 2027). Sobre mí sigue con foto oscura. */
-  #hero header .kc-menu-btn { color: var(--kirco-ink, #2E2B25); }
+  #hero header .kc-menu-btn { color: var(--kirco-green-deep, #6F9C3E); }
   .hero__header .kc-menu-btn { color: var(--kirco-paper, #F7F1E3); }
 
   .kc-menu-bars {
